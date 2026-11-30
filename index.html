@@ -1229,7 +1229,9 @@ const TPL={
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const WEIGHT={combustion:1,substitution:2,hydrogenation:3,halogenAdd:2,hydrohalogenation:3,hydration:3,dehydration:3,ox1Ald:2,ox1Acid:2,oxAldAcid:1,ox2:3,reduction:3,esterification:3,esterHydrolysis:2,saponification:2,amidation:2,amideHydrolysis:2,amideBase:2,hemiacetal:2,acetal:2,neutralAcid:2,neutralAmine:2};
 const SETOF={combustion:'hydrocarbon',substitution:'hydrocarbon',hydrogenation:'hydrocarbon',halogenAdd:'hydrocarbon',hydrohalogenation:'hydrocarbon',hydration:'alcohol',dehydration:'alcohol',ox1Ald:'alcohol',ox1Acid:'alcohol',oxAldAcid:'alcohol',ox2:'alcohol',reduction:'alcohol',esterification:'acid',esterHydrolysis:'acid',saponification:'acid',amidation:'acid',amideHydrolysis:'acid',amideBase:'acid',hemiacetal:'alcohol',acetal:'alcohol',neutralAcid:'acid',neutralAmine:'acid'};
-function genRxn(filter){const bioOff=state.set==='bio'&&!BIO_MODES.includes(state.mode);for(let tries=0;tries<200;tries++){const keys=Object.keys(TPL).filter(k=>bioOff?SETOF[k]!=='bio':(state.set==='all'||SETOF[k]===state.set));
+/* ?rx=esterification,esterHydrolysis limits the reactions to those types (lab links from the CHEM 3B virtual labs); not saved */
+let RXQ;function rxQ(){if(RXQ===undefined){try{const v=new URLSearchParams(location.search).get('rx');const ks=v?v.split(',').filter(k=>TPL[k]):[];RXQ=ks.length?ks:null}catch(e){RXQ=null}}return RXQ}
+function genRxn(filter){const bioOff=state.set==='bio'&&!BIO_MODES.includes(state.mode);for(let tries=0;tries<200;tries++){const keys=Object.keys(TPL).filter(k=>rxQ()?rxQ().includes(k):bioOff?SETOF[k]!=='bio':(state.set==='all'||SETOF[k]===state.set));
   const pool=[];keys.forEach(k=>{for(let i=0;i<WEIGHT[k];i++)pool.push(k)});let k=pick(pool);if(k===lastKey&&Math.random()<.8)continue;
   const r=TPL[k]();r.key=k;if(!filter||filter(r)){lastKey=k;return r}}return null}
 let lastKey=null;
@@ -1925,7 +1927,8 @@ const saveUI=()=>{ui.mode=state.mode;ui.style=state.style;ui.set=state.set;try{l
  const markStyle=()=>document.querySelectorAll('.sp-btn').forEach(b=>{const on=b.dataset.style===state.style;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});markStyle();
  document.querySelectorAll('.sp-btn').forEach(b=>b.onclick=()=>{if(b.dataset.style===state.style)return;applyStyle(b.dataset.style)});
  function applyStyle(v){state.style=v;markStyle();saveUI();state.qStyle=state.style==='mixed'?pick(['skeletal','condensed','expanded']):state.style;const keep=state.q&&state.q.steps[state.step].kind==='draw';const nameV=$('nameIn')?$('nameIn').value:'';if(state.stepDone){toast('Style updated for the next question');return}if(keep){const snapD=JSON.stringify([D.atoms,D.bonds,D.nid]);renderStep();const [a,b,n]=JSON.parse(snapD);D.atoms=a;D.bonds=b;D.nid=n;drawWS()}else{renderStep();if($('nameIn'))$('nameIn').value=nameV}}
- $('setSel').onchange=e=>{state.set=e.target.value;saveUI();nextQ()}})();
+ if(rxQ()){const ss=$('setSel'),o=document.createElement('option');o.value='lab';o.textContent='From your lab';ss.insertBefore(o,ss.firstChild);ss.value='lab'}
+ $('setSel').onchange=e=>{if(e.target.value==='lab')return;RXQ=null;const lo=e.target.querySelector('option[value="lab"]');if(lo)lo.remove();state.set=e.target.value;saveUI();nextQ()}})();
 document.addEventListener('keydown',e=>{if(!SEL.size)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSel()}else if(e.key==='Escape'){SEL.clear();drawWS()}});
 {const pop=$('refPop'),btn=$('refBtn');const setRef=o=>{pop.classList.toggle('hidden',!o);btn.setAttribute('aria-expanded',o);btn.classList.toggle('on',o);if(o){const pr=$('practice').getBoundingClientRect(),br=btn.getBoundingClientRect();pop.style.top=Math.round(br.bottom-pr.top+8)+'px';pop.scrollTop=0}};
  btn.onclick=e=>{e.stopPropagation();setRef(pop.classList.contains('hidden'))};$('refClose').onclick=()=>setRef(false);

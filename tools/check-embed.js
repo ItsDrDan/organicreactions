@@ -3,7 +3,7 @@
    the frame opens straight to Draw the Product for that reaction (no menus, scores, journey or videos; nothing wider than the frame),
    wrong drawings post no done message, Show Answer stays hidden until 3 tries, a correct drawing posts
    {source:'drdan-game',game:'organicreactions',id,done:true}, the drawing survives a reload, and the page posts its height.
-   Also: the lab-only Lucas reaction never appears in normal play, and the plain page still opens normally.
+   Also: the lab-only reactions (Lucas, round C keys) never appear in normal play, and the plain page still opens normally.
    Needs Playwright: NODE_PATH=/path/to/node_modules node tools/check-embed.js */
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -14,7 +14,11 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end('nf'); }
   r.writeHead(200, {'content-type': TYPES[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r); });
 /* [rx key, a wrong answer, the right answer] as SMILES typed into the pad's keyboard box */
-const CASES = [['lucas', 'CC(C)(C)O', 'CC(C)(C)Cl']];
+const CASES = [['lucas', 'CC(C)(C)O', 'CC(C)(C)Cl'],
+  /* round C (2026-12-02): Exp 7 D.1/D.3, Exp 5 A.5/A.7, Exp 6 B.1 */
+  ['acetamide', 'CC(=O)O', 'CC(=O)N'], ['acetamideHydrolysis', 'CC(=O)N', 'CC(=O)O'], ['propanalOx', 'CCC=O', 'CCC(=O)O'], ['propanoneRed', 'CC(=O)C', 'CC(O)C'],
+  ['methylAcetate', 'CC(=O)O', 'CC(=O)OC'], ['methylAcetateHydrolysis', 'CC(=O)OC', 'CC(=O)O.CO']];
+const LAB_ONLY = CASES.map(c => c[0]);
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(); let fails = 0, n = 0; const fail = (id, m) => { fails++; console.log('FAIL', id, m); };
   for (const [id, wrong, right] of CASES) { n++;
@@ -43,7 +47,10 @@ const CASES = [['lucas', 'CC(C)(C)O', 'CC(C)(C)Cl']];
     for (const qs of ['', '?rx=lucas', '?embed=1&rx=nonsense']) { n++; await pg.goto(`${base}/index.html${qs}`); await pg.waitForTimeout(700);
       const s = await pg.evaluate(() => ({cls: document.documentElement.className, hero: getComputedStyle(document.querySelector('.hero')).display, grid: getComputedStyle(document.getElementById('modeGrid')).display}));
       if (s.cls === 'embed' || s.hero === 'none' || s.grid === 'none') fail('plain' + qs, JSON.stringify(s)); }
-    n++; const seen = await pg.evaluate(() => { RXQ = null; let hit = 0; for (const set of ['all', 'alcohol']) { state.set = set; for (let i = 0; i < 400; i++) { const r = genRxn(); if (r && r.key === 'lucas') hit++; } } return hit; });
-    if (seen) fail('normal play', 'the lab-only Lucas reaction appeared ' + seen + ' times');
+    n++; const seen = await pg.evaluate(lab => { RXQ = null; const hit = {}; for (const set of ['all', 'alcohol', 'acid']) { state.set = set; for (let i = 0; i < 600; i++) { const r = genRxn(); if (r && lab.includes(r.key)) hit[r.key] = (hit[r.key] || 0) + 1; } } return hit; }, LAB_ONLY);
+    if (Object.keys(seen).length) fail('normal play', 'lab-only reactions appeared: ' + JSON.stringify(seen));
+    /* each lab reaction is pinned to the lab's molecules every time */
+    n++; const pin = await pg.evaluate(lab => lab.filter(k => k !== 'lucas').filter(k => { const s = new Set(); for (let i = 0; i < 30; i++) { const r = TPL[k](); s.add(r.reactants.concat(r.products).map(p => p.smi || p.t).join('|')); } return s.size !== 1; }), LAB_ONLY);
+    if (pin.length) fail('lab reactions', 'not pinned to one set of molecules: ' + pin.join(', '));
     await ctx.close(); }
   await b.close(); srv.close(); console.log(n + ' embed checks: ' + (fails ? fails + ' FAILED' : 'all passed')); process.exit(fails ? 1 : 0); })();

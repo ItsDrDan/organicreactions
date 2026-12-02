@@ -1541,6 +1541,15 @@ const TRAPS={
   [[s],'That’s the amine unchanged. Amines are bases, so the N picks up H⁺ from HCl.'],
   [[other.ion],'Right idea, wrong amine. The carbon groups on N don’t change.']]}
 };
+/* lab-only (weight 0, round C 2026-12-02): the exact reactions the CHEM 3B virtual labs build (?embed=1&rx=<key>); never in normal play.
+   Each is the normal template pinned to the lab's molecules, so its rule, hint and traps are the same as in the game. */
+const LAB_RX={acetamide:['amidation',r=>r.products[0].smi===amide(2,0).smi,'Exp 7 D.1'],
+ acetamideHydrolysis:['amideHydrolysis',r=>r.reactants[0].smi===amide(2,0).smi,'Exp 7 D.3',r=>{r.reactants=[r.reactants[0],T('H₂O'),T('HCl')];r.products=[r.products[0],T('NH₄⁺ Cl⁻')];}],
+ propanalOx:['oxAldAcid',r=>r.reactants[0].smi===aldehyde(3).smi,'Exp 5 A.5'],
+ propanoneRed:['reduction',r=>r.reactants[0].smi===ketone(3,2).smi,'Exp 5 A.7'],
+ methylAcetate:['esterification',r=>r.products[0].smi===ester(2,1).smi,'Exp 6 B.1'],
+ methylAcetateHydrolysis:['esterHydrolysis',r=>r.reactants[0].smi===ester(2,1).smi,'Exp 6 B.1']};
+Object.entries(LAB_RX).forEach(([k,[base,pred,,fix]])=>{TPL[k]=()=>{const r=tplWith(base,pred);if(fix)fix(r);return r};TRAPS[k]=r=>TRAPS[base](r);WEIGHT[k]=0;SETOF[k]=SETOF[base];});
 function partsKey(ps){return ps.map(p=>p.smi).join(' + ')}
 function sameParts(A,B){if(A.length!==B.length)return false;const used=new Array(B.length).fill(false);
  return A.every(a=>{const ga=parseSmi(a.smi);const j=B.findIndex((b,k)=>!used[k]&&iso(ga,parseSmi(b.smi)));if(j<0)return false;used[j]=true;return true})}
@@ -1986,7 +1995,7 @@ function openVideo(){vd.open=true;if(curVid)playVid(curVid,true);vd.scrollIntoVi
 $('vidPlaylist').onclick=()=>{playlistMode=true;const src=`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;pl.src=src;pl.dataset.src=src;$('vidCard').innerHTML='<div class="vidtag">📺 Whole CHEM 3B playlist</div><div class="vidnote">Pick any video. A new question switches back to its matched video.</div>'};
 vd.addEventListener('toggle',()=>{if(vd.open&&curVid&&!pl.dataset.src)playVid(curVid,true)});
 /* ---- Lab embed (CHEM 3B virtual labs): ?embed=1&rx=<key> ----
-   Opens straight to Draw the Product for that one reaction (keys as in ?rx=; lab-only: lucas), with no menus, scores, journey,
+   Opens straight to Draw the Product for that one reaction (keys as in ?rx=; lab-only: lucas and the LAB_RX keys), with no menus, scores, journey,
    videos or other questions. A correct drawing posts {source:'drdan-game',game:'organicreactions',id:<rx>,done:true} (plus
    assisted:true after Show Answer) to the parent page. Show Answer appears after 3 tries, like the labs' 3-try rule. The page
    posts its height ({height}) so the lab can size the frame, and keeps the drawing in sessionStorage across reloads.

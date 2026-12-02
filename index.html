@@ -1222,17 +1222,21 @@ const TPL={
  neutralAcid(){const n=rnd(1,5),ac=acid(n),cx=carbox(n);
   return {type:'Neutralization',cls:'Acid–base',set:'acid',reactants:[ac,T('NaOH')],cond:'',products:[cx,T('Na⁺'),T('H₂O')],draw:[0],salt:saltName(n),rev:{idx:[0],prompt:`Draw the carboxylic acid that NaOH neutralized to give ${saltName(n)}.`},
    rule:`Neutralization: the base (OH⁻) removes the acidic H from –COOH, giving a carboxylate ion (–COO⁻) and water. With Na⁺ the salt is ${saltName(n)}.`,hint:'Only the H on the –COOH oxygen is removed. That O gets a − charge (use ± Charge).'}},
+ /* lab-only (weight 0): the Lucas reaction for the CHEM 3B Exp 4 model step (?embed=1&rx=lucas); never in normal play */
+ lucas(){return {type:'Substitution (Lucas test)',cls:'Substitution',set:'alcohol',reactants:[C('CC(C)(C)O','2-methyl-2-propanol (t-butyl alcohol)'),T('HCl')],cond:'ZnCl₂',products:[C('CC(C)(C)Cl','2-chloro-2-methylpropane (t-butyl chloride)'),T('H₂O')],draw:[0],
+   rev:{idx:[0],prompt:'Draw the 3° alcohol that reacted with HCl (ZnCl₂) to give 2-chloro-2-methylpropane.'},
+   rule:'Lucas reaction: HCl (with ZnCl₂) replaces the –OH of an alcohol with –Cl. The –OH leaves with the H of HCl as water. A 3° alcohol reacts in seconds, so the tube turns cloudy as the alkyl chloride separates.',hint:'The carbon skeleton does not change. Look at what HCl brings in and what leaves as water.'}},
  neutralAmine(){const am=pick(AMINES);
   return {type:'Neutralization',cls:'Acid–base',set:'acid',reactants:[C(am.smi,am.name),T('HCl')],cond:'',products:[am.ion,T('Cl⁻')],draw:[0],salt:am.salt,rev:{idx:[0],prompt:`Draw the amine that reacted with HCl to give ${am.salt}.`},
    rule:`Amines are weak bases. The lone pair on N picks up H⁺ from HCl, making an ammonium ion (N⁺ with one more H) and Cl⁻. The salt is ${am.salt}.`,hint:'Add an H⁺ to the nitrogen: it now has four bonds and a + charge (use ± Charge on N).'}}
 };
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const WEIGHT={combustion:1,substitution:2,hydrogenation:3,halogenAdd:2,hydrohalogenation:3,hydration:3,dehydration:3,ox1Ald:2,ox1Acid:2,oxAldAcid:1,ox2:3,reduction:3,esterification:3,esterHydrolysis:2,saponification:2,amidation:2,amideHydrolysis:2,amideBase:2,hemiacetal:2,acetal:2,neutralAcid:2,neutralAmine:2};
-const SETOF={combustion:'hydrocarbon',substitution:'hydrocarbon',hydrogenation:'hydrocarbon',halogenAdd:'hydrocarbon',hydrohalogenation:'hydrocarbon',hydration:'alcohol',dehydration:'alcohol',ox1Ald:'alcohol',ox1Acid:'alcohol',oxAldAcid:'alcohol',ox2:'alcohol',reduction:'alcohol',esterification:'acid',esterHydrolysis:'acid',saponification:'acid',amidation:'acid',amideHydrolysis:'acid',amideBase:'acid',hemiacetal:'alcohol',acetal:'alcohol',neutralAcid:'acid',neutralAmine:'acid'};
+const WEIGHT={combustion:1,substitution:2,hydrogenation:3,halogenAdd:2,hydrohalogenation:3,hydration:3,dehydration:3,ox1Ald:2,ox1Acid:2,oxAldAcid:1,ox2:3,reduction:3,esterification:3,esterHydrolysis:2,saponification:2,amidation:2,amideHydrolysis:2,amideBase:2,hemiacetal:2,acetal:2,neutralAcid:2,neutralAmine:2,lucas:0};
+const SETOF={combustion:'hydrocarbon',substitution:'hydrocarbon',hydrogenation:'hydrocarbon',halogenAdd:'hydrocarbon',hydrohalogenation:'hydrocarbon',hydration:'alcohol',dehydration:'alcohol',ox1Ald:'alcohol',ox1Acid:'alcohol',oxAldAcid:'alcohol',ox2:'alcohol',reduction:'alcohol',esterification:'acid',esterHydrolysis:'acid',saponification:'acid',amidation:'acid',amideHydrolysis:'acid',amideBase:'acid',hemiacetal:'alcohol',acetal:'alcohol',neutralAcid:'acid',neutralAmine:'acid',lucas:'alcohol'};
 /* ?rx=esterification,esterHydrolysis limits the reactions to those types (lab links from the CHEM 3B virtual labs); not saved */
 let RXQ;function rxQ(){if(RXQ===undefined){try{const v=new URLSearchParams(location.search).get('rx');const ks=v?v.split(',').filter(k=>TPL[k]):[];RXQ=ks.length?ks:null}catch(e){RXQ=null}}return RXQ}
 function genRxn(filter){const bioOff=state.set==='bio'&&!BIO_MODES.includes(state.mode);for(let tries=0;tries<200;tries++){const keys=Object.keys(TPL).filter(k=>rxQ()?rxQ().includes(k):bioOff?SETOF[k]!=='bio':(state.set==='all'||SETOF[k]===state.set));
-  const pool=[];keys.forEach(k=>{for(let i=0;i<WEIGHT[k];i++)pool.push(k)});let k=pick(pool);if(k===lastKey&&Math.random()<.8)continue;
+  const pool=[];keys.forEach(k=>{for(let i=0;i<(WEIGHT[k]||(rxQ()?1:0));i++)pool.push(k)});let k=pick(pool);if(k===lastKey&&Math.random()<.8)continue;
   const r=TPL[k]();r.key=k;if(!filter||filter(r)){lastKey=k;return r}}return null}
 let lastKey=null;
 
@@ -1981,7 +1985,27 @@ function updateVideo(){const list=videosFor();if(!list.length)return;playVid(lis
 function openVideo(){vd.open=true;if(curVid)playVid(curVid,true);vd.scrollIntoView({behavior:'smooth',block:'center'})}
 $('vidPlaylist').onclick=()=>{playlistMode=true;const src=`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;pl.src=src;pl.dataset.src=src;$('vidCard').innerHTML='<div class="vidtag">📺 Whole CHEM 3B playlist</div><div class="vidnote">Pick any video. A new question switches back to its matched video.</div>'};
 vd.addEventListener('toggle',()=>{if(vd.open&&curVid&&!pl.dataset.src)playVid(curVid,true)});
-buildModes();renderRef();renderJourney();nextQ();
+/* ---- Lab embed (CHEM 3B virtual labs): ?embed=1&rx=<key> ----
+   Opens straight to Draw the Product for that one reaction (keys as in ?rx=; lab-only: lucas), with no menus, scores, journey,
+   videos or other questions. A correct drawing posts {source:'drdan-game',game:'organicreactions',id:<rx>,done:true} (plus
+   assisted:true after Show Answer) to the parent page. Show Answer appears after 3 tries, like the labs' 3-try rule. The page
+   posts its height ({height}) so the lab can size the frame, and keeps the drawing in sessionStorage across reloads.
+   Without embed=1 (or with no valid rx) nothing changes. */
+const EMBED=(()=>{try{const p=new URLSearchParams(location.search);return p.get('embed')==='1'&&rxQ()&&rxQ().every(k=>TPL[k]().draw)?{id:p.get('rx')}:null}catch(e){return null}})();
+if(EMBED){const key='orgrxn-embed-'+EMBED.id,post=m=>{try{if(parent!==window)parent.postMessage({source:'drdan-game',game:'organicreactions',id:EMBED.id,...m},'*')}catch(e){}};
+ document.documentElement.classList.add('embed');state.mode='product';buildModes();renderRef();nextQ();
+ try{const sv=JSON.parse(sessionStorage.getItem(key)||'null');if(sv&&Array.isArray(sv[0])){D.atoms=sv[0];D.bonds=sv[1];D.nid=sv[2];drawWS();}}catch(e){}
+ let tries=0;const sb=$('showBtn');sb.hidden=true;
+ const _drawWS=drawWS;drawWS=function(){_drawWS();try{sessionStorage.setItem(key,JSON.stringify([D.atoms,D.bonds,D.nid]))}catch(e){}};
+ const _fb=fb;fb=function(kind,html){_fb(kind,html);if(kind==='bad'&&!state.stepDone&&(D.atoms.length||(($('padSmiles')||{}).value||'').trim())&&++tries>=3)sb.hidden=false;};
+ const _solved=stepSolved;stepSolved=function(revealed,note){_solved(revealed,note);if(state.done){$('feedback').insertAdjacentHTML('beforeend','<div><b>Model done.</b> Go back to the lab page for the next step.</div>');post({done:true,assisted:!!state.assistedQ});}};
+ const size=()=>post({height:Math.ceil(document.querySelector('.app').getBoundingClientRect().height)+4});if(window.ResizeObserver)new ResizeObserver(size).observe(document.body);size();post({ready:true});}
+else{buildModes();renderRef();renderJourney();nextQ();}
 </script>
+<style id="embedStyles">
+/* ?embed=1 lab mode: only the drawing question */
+html.embed .hero,html.embed #howTo,html.embed #modeGrid,html.embed #journey,html.embed #videoDetails,html.embed .footer-note,html.embed #nextBtn,html.embed .statbar,html.embed #setSel,html.embed label[for="setSel"],html.embed #fbxHost{display:none!important}
+html.embed [hidden]{display:none!important}html.embed .app{padding:0}html.embed #practice{margin:0}
+</style>
 <script id="canvasAutoResize">/* Canvas auto-resize now comes from brand/embed.js */if(window.parent!==window)document.body.classList.add('canvas-embedded');</script>
 </body></html>

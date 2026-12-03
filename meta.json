@@ -35,6 +35,11 @@
       "what": "Drawing pad with lasso, structure checker, typed names with alternates, line/condensed/expanded styles",
       "where": "index.html",
       "use": "Copy the code from index.html (search for \"lasso\")"
+    },
+    {
+      "what": "Lab embed: draw one reaction's product",
+      "where": "index.html",
+      "use": "?embed=1&rx=<key> opens Draw the Product for one (lab-only) reaction and posts done to the parent; use through chem3blabs/shared/gameframe.js"
     }
   ]
 }

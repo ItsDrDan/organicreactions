@@ -1548,7 +1548,9 @@ const LAB_RX={acetamide:['amidation',r=>r.products[0].smi===amide(2,0).smi,'Exp 
  propanalOx:['oxAldAcid',r=>r.reactants[0].smi===aldehyde(3).smi,'Exp 5 A.5'],
  propanoneRed:['reduction',r=>r.reactants[0].smi===ketone(3,2).smi,'Exp 5 A.7'],
  methylAcetate:['esterification',r=>r.products[0].smi===ester(2,1).smi,'Exp 6 B.1'],
- methylAcetateHydrolysis:['esterHydrolysis',r=>r.reactants[0].smi===ester(2,1).smi,'Exp 6 B.1']};
+ methylAcetateHydrolysis:['esterHydrolysis',r=>r.reactants[0].smi===ester(2,1).smi,'Exp 6 B.1'],
+ /* 2026-12-03: Exp 7 A.4, the equation for methylamine + HCl (the instructor check "show how the lone pair on N accepts H⁺") */
+ methylamineHCl:['neutralAmine',r=>r.reactants[0].smi==='CN','Exp 7 A.4']};
 Object.entries(LAB_RX).forEach(([k,[base,pred,,fix]])=>{TPL[k]=()=>{const r=tplWith(base,pred);if(fix)fix(r);return r};TRAPS[k]=r=>TRAPS[base](r);WEIGHT[k]=0;SETOF[k]=SETOF[base];});
 function partsKey(ps){return ps.map(p=>p.smi).join(' + ')}
 function sameParts(A,B){if(A.length!==B.length)return false;const used=new Array(B.length).fill(false);

@@ -17,7 +17,8 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
 const CASES = [['lucas', 'CC(C)(C)O', 'CC(C)(C)Cl'],
   /* round C (2026-12-02): Exp 7 D.1/D.3, Exp 5 A.5/A.7, Exp 6 B.1 */
   ['acetamide', 'CC(=O)O', 'CC(=O)N'], ['acetamideHydrolysis', 'CC(=O)N', 'CC(=O)O'], ['propanalOx', 'CCC=O', 'CCC(=O)O'], ['propanoneRed', 'CC(=O)C', 'CC(O)C'],
-  ['methylAcetate', 'CC(=O)O', 'CC(=O)OC'], ['methylAcetateHydrolysis', 'CC(=O)OC', 'CC(=O)O.CO']];
+  ['methylAcetate', 'CC(=O)O', 'CC(=O)OC'], ['methylAcetateHydrolysis', 'CC(=O)OC', 'CC(=O)O.CO'],
+  /* 2026-12-03 */ ['methylamineHCl', 'CN', 'C[NH3+]']];
 const LAB_ONLY = CASES.map(c => c[0]);
 (async () => { await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
   const b = await chromium.launch(); let fails = 0, n = 0; const fail = (id, m) => { fails++; console.log('FAIL', id, m); };

@@ -917,7 +917,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
 </section>
-<details class="card journey" id="journey"><summary>🧭 Chemistry Journey <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
+<details class="card journey" id="journey"><summary>🌟 Chemistry Journey <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
 <div class="xp-row"><span id="xpLevel">Level 1</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><span id="xpText">0 / 100 XP</span></div>
 <p class="xp-note">Earn 10 XP for each independent answer (+2 per streak step, up to +10), 10 bonus XP for a Full Reaction, and 2 XP for a reveal. Saved in this browser only.</p>
 <div class="mode-xp" id="modeXp"></div><div class="jbadges" id="jbadges"></div><button class="journey-reset" id="journeyReset" type="button">Reset progress</button></div></details>
@@ -2020,7 +2020,7 @@ else{buildModes();renderRef();renderJourney();nextQ();
   ['#refBtn','<b>Reference</b>: every reaction in one place. Tap it any time.'],
   ['.controls','Pick which <b>Reactions</b> to practice and how the <b>Structures</b> are drawn: Skeletal, Condensed, Expanded, or 🔀 Mixed.'],
   ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
-  ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.'],
+  ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.'],
   ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }
 </script>

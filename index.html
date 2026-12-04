@@ -878,7 +878,7 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
 <!--FBX:END-->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
-<script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
 /* Per-choice "why" feedback from the shared question bank (itsdrdan.github.io/questionbank/whys.js).
@@ -2014,13 +2014,13 @@ if(EMBED){const key='orgrxn-embed-'+EMBED.id,post=m=>{try{if(parent!==window)par
  const _solved=stepSolved;stepSolved=function(revealed,note){_solved(revealed,note);if(state.done){$('feedback').insertAdjacentHTML('beforeend','<div><b>Model done.</b> Go back to the lab page for the next step.</div>');post({done:true,assisted:!!state.assistedQ});}};
  const size=()=>post({height:Math.ceil(document.querySelector('.app').getBoundingClientRect().height)+4});if(window.ResizeObserver)new ResizeObserver(size).observe(document.body);size();post({ready:true});}
 else{buildModes();renderRef();renderJourney();nextQ();
- /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a ?mode= or ?rx= link (textbook and lab boxes) and never in ?embed=1; 🧭 Tour replays it */
+ /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?rx= link (textbook and lab boxes) and never in ?embed=1; 🧭 Tour replays it */
  if(window.ddTour)ddTour.init({id:'organicreactions',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,auto:()=>{const p=new URLSearchParams(location.search);return !['mode','rx','embed'].some(k=>p.has(k))},steps:()=>[
   ['#modeGrid','All the modes. New? Start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
-  ['.controls','Pick which <b>Reactions</b> to practice and how the <b>Structures</b> are drawn: Skeletal, Condensed, Expanded, or 🔀 Mixed.'],
-  ['#questionArea','Your question is here. Tap a choice, type a name, or draw on the pad, then <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
   ['#refBtn','<b>Reference</b>: every reaction in one place. Tap it any time.'],
-  ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Progress saves on this device.'],
+  ['.controls','Pick which <b>Reactions</b> to practice and how the <b>Structures</b> are drawn: Skeletal, Condensed, Expanded, or 🔀 Mixed.'],
+  ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
+  ['#journey','<b>🧭 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.'],
   ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }
 </script>

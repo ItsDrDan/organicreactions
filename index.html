@@ -859,9 +859,9 @@ function fbxMount(root,items,opts){
   fb(solved?'good':'info',(first?'✅ <b>Correct!</b> <b>Why it’s right:</b> '+q.w:solved?'✅ <b>Got it on the second try.</b> <b>Why it’s right:</b> '+q.w+later:`👀 The answer is <b>${L}</b>${txt}. <b>Why:</b> ${q.w}${later}`)+wy);
   E('check').disabled=true;E('hintb').disabled=true;E('next').classList.add('go');buildSel();score();
   try{if(opts.onAnswer)opts.onAnswer(q,first,{solved,revealed:!solved,tries:S.tries+(solved?1:0),hinted:S.hinted,review:S.again,topic:tname(t),topicId:t,pick:S.picks&&S.picks.length?S.picks[0]:first?0:'',ver:fbxVer(q)})}catch(e){console.error(e)}
-  const f=E('fb'),r=f.getBoundingClientRect();if(r.bottom>innerHeight&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  const f=E('fb');/* ddView (embed.js) also works inside Canvas: keep the question on screen */if(window.ddView){ddView.reveal(f,{keep:E('q')});return}const r=f.getBoundingClientRect();if(r.bottom>innerHeight&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'})}
  function hint(){if(S.done||!S.q||!S.q.h)return;S.hinted=true;const h=E('hint');h.innerHTML='💡 '+S.q.h;h.hidden=false;E('hintb').disabled=true}
- function next(){if(S.q&&!S.done){P.deck=P.deck.filter(id=>id!==S.q.id);P.deck.push(S.q.id)}show(pick());const r=root.getBoundingClientRect();if(r.top<0&&root.scrollIntoView)root.scrollIntoView({behavior:'smooth',block:'start'})}
+ function next(){if(S.q&&!S.done){P.deck=P.deck.filter(id=>id!==S.q.id);P.deck.push(S.q.id)}show(pick());if(window.ddView){ddView.toQuestion(root);return}const r=root.getBoundingClientRect();if(r.top<0&&root.scrollIntoView)root.scrollIntoView({behavior:'smooth',block:'start'})}
  function onClick(e){const o=e.target.closest('.fbx-opt');
   if(o&&root.contains(o)){if(S.done||o.disabled)return;S.sel=+o.dataset.k;root.querySelectorAll('.fbx-opt').forEach(x=>{const on=x===o;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on?'true':'false')});if(E('fb').classList.contains('bad'))fb('','');return}
   if(e.target.closest('.fbx-check'))check();else if(e.target.closest('.fbx-hintb'))hint();else if(e.target.closest('.fbx-next'))next()}
@@ -1881,7 +1881,7 @@ function stepSolved(revealed,note){const q=state.q,st=q.steps[state.step];state.
  if(st.kind==='name'){const S=nameSets(st.comp.name);extra=`<div>${revealed?'<b>Answer:</b> ':''}<b>${esc(S.prim)}</b>${S.show.length>1?` <small>(also accepted: ${S.show.slice(1).map(esc).join(', ')})</small>`:''}</div>`+(note?`<div><small>${note}</small></div>`:'')}
  const fullRx=last&&state.mode!=='identify'?(q.road?`<div><b>Full roadmap:</b></div>${roadHTML(q,2,state.qStyle)}`:`<div><b>Full reaction:</b></div>${rxnHTML(q.r,{re:'struct',pr:'struct'},state.qStyle)}`):'';
  const saltNote=(last&&!q.road&&q.r.salt?` <i>The salt formed is ${esc(q.r.salt)}.</i>`:'')+(last?medHTML(q):'');
- if(!last){fb('good',(revealed?'👀 ':'✅ Correct! ')+st.why+extra+`<div><button type="button" class="action primary contBtn" id="contBtn">Continue to step ${state.step+2} →</button></div>`);$('contBtn').onclick=()=>{state.step++;renderStep();$('practice').scrollIntoView({behavior:'smooth',block:'start'})};return}
+ if(!last){fb('good',(revealed?'👀 ':'✅ Correct! ')+st.why+extra+`<div><button type="button" class="action primary contBtn" id="contBtn">Continue to step ${state.step+2} →</button></div>`);$('contBtn').onclick=()=>{state.step++;renderStep();if(window.ddView)ddView.toQuestion($('practice'));else $('practice').scrollIntoView({behavior:'smooth',block:'start'})};return}
  state.done=true;
  if(state.assistedQ){state.assisted++;state.streak=0;fb('good','👀 '+st.why+saltNote+extra+fullRx+'<br><small>Assisted: this question earns no point. Try the next one on your own.</small><div style="margin-top:6px"><button type="button" class="linkbtn" id="fbVid">🎥 Review this with Dr. Dan’s video</button></div>');if($('fbVid'))$('fbVid').onclick=openVideo;awardXP(true)}
  else{state.correct++;state.streak++;confetti();cappy(state.streak>=5||q.road||state.mode==='full'?'victory':'correct',3200);fb('good','✅ Correct! '+st.why+saltNote+extra+fullRx);awardXP(false)}
@@ -1952,7 +1952,7 @@ document.addEventListener('keydown',e=>{if(!SEL.size)return;const t=e.target;if(
  document.addEventListener('click',e=>{if(!pop.classList.contains('hidden')&&!pop.contains(e.target)&&!btn.contains(e.target))setRef(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setRef(false)});}
 document.querySelectorAll('.bi-slot').forEach(e=>{e.outerHTML=BICON[e.dataset.i]||''});
-$('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=nextQ;
+$('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=()=>{nextQ();/* keep the new question on screen, also in Canvas */if(window.ddView)ddView.toQuestion($('practice'))};
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ================= the right video for each question ================= */
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';

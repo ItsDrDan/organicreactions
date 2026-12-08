@@ -878,6 +878,7 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
 <!--FBX:END-->
 <!-- Canvas: grow the iframe to fit the game (no inner scrollbar). Idea: Rob Gilley -->
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
@@ -1913,7 +1914,7 @@ function hint(){if(state.stepDone)return;const q=state.q,st=q.steps[state.step];
  $('hintBox').innerHTML=h;$('hintBox').className='hintbox show';if($('hintVid'))$('hintVid').onclick=openVideo}
 const r_hint=r=>'Reaction clue: '+r.hint;
 function show(){if(state.stepDone)return;const st=state.q.steps[state.step];if(st.kind==='mc')state.selected=st.answer;stepSolved(true)}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 const REF=[
  ['Halogenation (substitution)','Substitution','alkane + X₂, light','An H is replaced by Cl or Br; HX also forms','CH₄ + Cl₂ → CH₃Cl + HCl'],
  ['Hydrogenation','Addition','alkene + H₂, Pt or Ni','H adds to each C of the C=C → alkane','propene → propane'],

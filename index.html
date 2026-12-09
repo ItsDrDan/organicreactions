@@ -891,6 +891,17 @@ window.FBX={version:FBX_VERSION,mount:fbxMount,qHTML,optHTML,molSVG,figBlock,str
    qbWhy(item, picked, ctx) returns a short reason the picked wrong choice is wrong, or '' if it can't tell (or is offline). */
 function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picked,ctx)||''):''}catch(e){return ''}}
 </script>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+<style>/* button standard (2026-12-08): keep this game's own colors under the shared sheet; shared .dd-* classes use its blue */
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--accent:#3b8ccb;--accent-d:#2d73a8;--accent-soft:#e6f2ff}
+.mode-grid>.dd-group{grid-column:1/-1;margin:6px 0 0}.mode-grid>.dd-group:first-child{margin-top:0}
+.mode-name .dd-start{margin-left:0;margin-top:3px;display:block;width:max-content}
+.btn-row[hidden]{display:none}
+#nextBtn.dd-btn-quiet{min-width:0;width:auto;padding:0 16px;white-space:nowrap}#nextBtn[hidden]{display:none}
+@media(max-width:700px){#nextBtn.dd-btn-quiet{width:100%}}
+#fbNextRow .dd-btn-quiet{margin-left:auto}
+.btn-row .dd-btn{font-size:18px}
+</style>
 </head>
 <body>
 <div class="celebrate" id="celebrate"></div><div class="toast" id="toast" role="status"></div>
@@ -898,19 +909,24 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <section class="hero"><div><span class="badge">⛵ Organic Reactions • ItsDrDan • CHEM 3B</span>
 <h1><span class="a">Bond</span> <span class="b">Voyage!</span></h1>
 <p class="subtitle">Bonds break, bonds form. Name the reaction, then draw and name what goes in and what comes out.</p></div><div class="hero-emoji mascot bob" id="mascot" role="img" aria-label="Cappy, the carbonyl sailor mascot"><img src="assets/mascot/cappy-idle.webp" alt="" width="150" height="150"></div></section>
-<div class="howto-row"><details class="directions" id="howTo"><summary>📘 How to play <span class="sum-hint">Tap to open</span></summary>
-<div class="howto">
-<div class="ht-step"><span class="ht-num">1</span><b>Pick a mode</b><span>Tap a tile below.</span></div>
-<div class="ht-step"><span class="ht-num">2</span><b>Answer</b><span>Tap a choice, type a name, or draw on the pad. Then <em>Check Answer</em>.</span></div>
-<div class="ht-step"><span class="ht-num">3</span><b>Stuck?</b><span><em>Hint</em> gives a clue. <em>Show Answer</em> explains it (no point).</span></div>
-<div class="ht-step"><span class="ht-num">4</span><b>Level up</b><span>Earn XP, streaks and badges.</span></div>
-</div>
-<div class="ht-extras"><span>✏️ <b>Draw:</b> tap to add an atom, drag to bond, tap a bond for double/triple</span><span>🪢 <b>Lasso:</b> circle part of a drawing to move or delete it</span><span>💧 <b>H's are automatic</b>; skip water and ions like Na⁺</span><span>📝 <b>Exam Practice:</b> final-exam style reaction questions with drawn structures</span><span>🩺 <b>Body chemistry:</b> real metabolism and drug reactions (Reactions menu)</span></div>
-<p class="tip">💡 Decode the name first: the stem is the carbon count (meth 1, eth 2, prop 3, but 4…), the ending is the functional group, the number is where it goes.</p></details><div id="tourSlot"></div></div>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><div id="tourSlot"></div><details class="dd-tips" id="howTo"><summary>More tips</summary><ul>
+<li>New here? Start with <b>Identify the Reaction</b>, then move down the list: <b>Learn → Practice → Test yourself</b>.</li>
+<li><b>Answer:</b> tap a choice, type a name, or draw on the pad. Then <b>Check Answer</b>.</li>
+<li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> explains it, but it counts as <b>Assisted</b> (no point).</li>
+<li><b>Skip ↻</b> gives you a different question. After you finish one, <b>Next question →</b> shows up under the explanation.</li>
+<li><b>Level up:</b> earn XP, streaks and badges.</li>
+<li>✏️ <b>Draw:</b> tap to add an atom, drag to bond, tap a bond for double/triple.</li>
+<li>🪢 <b>Lasso:</b> circle part of a drawing to move or delete it.</li>
+<li>💧 <b>H's are automatic</b>; skip water and ions like Na⁺.</li>
+<li>📝 <b>Exam Practice:</b> final-exam style reaction questions with drawn structures.</li>
+<li>🩺 <b>Body chemistry:</b> real metabolism and drug reactions (Reactions menu).</li>
+<li>💡 Decode the name first: the stem is the carbon count (meth 1, eth 2, prop 3, but 4…), the ending is the functional group, the number is where it goes.</li>
+</ul></details></div>
 <nav class="mode-grid" id="modeGrid" aria-label="Choose a study mode"></nav>
 <div class="main">
 <section class="card" id="practice">
-<div class="toprow"><div class="tr-title"><h2 class="mode-title" id="modeTitle">Identify the Reaction</h2></div><div class="tr-btns"><button class="action refbtn" id="refBtn" type="button" aria-expanded="false" aria-controls="refPop" title="Reaction reference"><span class="bi-slot" data-i="ref"></span><span class="rb-txt">Reference</span></button><button class="action next" id="nextBtn" type="button"><span class="bi-slot" data-i="next"></span>New Question</button></div></div>
+<div class="toprow"><div class="tr-title"><h2 class="mode-title" id="modeTitle">Identify the Reaction</h2></div><div class="tr-btns"><button class="action refbtn" id="refBtn" type="button" aria-expanded="false" aria-controls="refPop" title="Reaction reference"><span class="bi-slot" data-i="ref"></span><span class="rb-txt">Reference</span></button><button class="dd-btn-quiet" id="nextBtn" type="button">Skip ↻</button></div></div>
 <div class="refpop hidden" id="refPop" role="dialog" aria-label="Reaction reference"><div class="rp-head"><b>🧠 Reaction reference</b><button type="button" class="rp-close" id="refClose" aria-label="Close reference">✕</button></div><div class="rp-body" id="refBody"></div></div>
 <div class="statbar score"><span class="stat"><small>Correct</small><b id="correct">0</b></span><span class="stat"><small>Streak 🔥</small><b id="streak">0</b></span><span class="stat"><small>Assisted</small><b id="assisted">0</b></span></div>
 <div class="controls">
@@ -919,10 +935,10 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 </div>
 <div class="steps" id="stepChips"></div>
 <div id="questionArea"></div>
-<div class="btn-row"><button class="action primary" id="checkBtn"><span class="bi-slot" data-i="check"></span>Check Answer</button><button class="action secondary" id="hintBtn"><span class="bi-slot" data-i="hint"></span>Hint</button><button class="action secondary" id="showBtn"><span class="bi-slot" data-i="show"></span>Show Answer</button></div>
+<div class="btn-row dd-answer" id="btnRow"><button class="action primary dd-btn" id="checkBtn"><span class="bi-slot" data-i="check"></span>Check Answer</button><button class="action secondary dd-btn-soft dd-hint" id="hintBtn"><span class="bi-slot" data-i="hint"></span>Hint</button><button class="action secondary dd-btn-soft dd-show" id="showBtn"><span class="bi-slot" data-i="show"></span>Show answer</button></div>
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
-<div class="fb-next-row" id="fbNextRow" hidden><button class="action next" id="fbNextBtn" type="button">New Question ↻</button></div>
+<div class="fb-next-row" id="fbNextRow" hidden><button class="dd-btn dd-wide" id="fbNextBtn" type="button">Next question →</button></div>
 </section>
 <details class="card journey" id="journey"><summary>🌟 Chemistry Journey <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
 <div class="xp-row"><span id="xpLevel">Level 1</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><span id="xpText">0 / 100 XP</span></div>
@@ -1841,7 +1857,9 @@ function awardXP(assisted){const before=Math.floor(journey.xp/100);
  BADGES.forEach(b=>{if(!journey.badges[b.id]&&b.ok(journey)){journey.badges[b.id]=1;badgeToast(b)}});if(Math.floor(journey.xp/100)>before)toast('Level up! You reached level '+(Math.floor(journey.xp/100)+1));jSave();renderJourney()}
 
 const state={mode:'identify',style:'skeletal',set:'all',q:null,step:0,selected:null,done:false,assistedQ:false,stepDone:false,correct:0,streak:0,assisted:0,qStyle:'skeletal'};
-function buildModes(){$('modeGrid').innerHTML=MODES.map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon art"><img src="assets/mode-${m.id}.webp" alt="" width="58" height="58" loading="eager"></span><span class="mode-name">${m.title}</span><small>${m.short}</small></button>`).join('');
+/* modes in learning order (button standard, 2026-12-08): Learn → Practice → Test yourself; ids and ?mode= keys unchanged */
+const MODE_GROUPS=[['Learn',['identify','pick']],['Practice',['arrow','road','product','reactant','name','full']],['Test yourself',['exam']]];
+function buildModes(){const fresh=!journey.xp&&!journey.correct&&!journey.assisted;$('modeGrid').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).filter(Boolean).map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon art"><img src="assets/mode-${m.id}.webp" alt="" width="58" height="58" loading="eager"></span><span class="mode-name">${m.title}${fresh&&m.id==='identify'?'<span class="dd-start">Start here</span>':''}</span><small>${m.short}</small></button>`).join('')).join('');
  $('modeGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;saveUI();buildModes();nextQ();if(matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('practice');window.scrollTo({top:Math.max(0,scrollY+c.getBoundingClientRect().top-8),behavior:'smooth'})}))})}
 function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html}
 ['idle','thinking','correct','oops','victory'].forEach(k=>{const i=new Image();i.src='assets/mascot/cappy-'+k+'.webp'});
@@ -1864,7 +1882,9 @@ function renderStep(fresh){const q=state.q,st=q.steps[state.step];state.selected
  if(st.kind==='mc')$('questionArea').querySelectorAll('.option').forEach(b=>b.onclick=()=>{if(state.stepDone)return;state.selected=b.dataset.key;$('questionArea').querySelectorAll('.option').forEach(x=>{const on=x===b;x.classList.toggle('selected',on);x.classList.remove('wrong');x.setAttribute('aria-pressed',on)})});
  else if(st.kind==='draw'){D.atoms=[];D.bonds=[];D.hist=[];D.preview=null;D.lasso=null;SEL.clear();bindPad()}
  document.body.classList.toggle('drawing',st.kind==='draw');
- ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);updateStats()}
+ ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);ddBtns();updateStats()}
+/* one filled button at a time (button standard, 2026-12-08): once a step is solved or shown, Check / Hint / Show answer hide (Continue → or Next question → shows under the explanation); Skip hides once the question is finished */
+function ddBtns(){const done=!!state.stepDone&&!!state.q;$('btnRow').hidden=done;$('nextBtn').hidden=!!state.done&&!!state.q}
 /* ===== Exam Practice: Final Boss questions via the shared FBX module ===== */
 let FBXI=null;
 function examEnter(){state.q=null;state.stepDone=true;state.done=true;$('practice').dataset.mode='exam';$('modeTitle').textContent='Exam Practice';$('refPop').classList.add('hidden');document.body.classList.remove('drawing');
@@ -1878,7 +1898,7 @@ function examAnswer(item,correct,info){
  updateStats()}
 function updateStats(){[['correct',state.correct],['streak',state.streak],['assisted',state.assisted]].forEach(([id,v])=>{const el=$(id);if(el.textContent!==String(v)){el.textContent=v;const t=el.parentElement;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}})}
 function answerHTML(st){if(st.kind==='mc')return '';const alt=st.accept[0];return `<div class="rxn">${alt.map(s=>`<span class="molitem">${structHTML(s,'skeletal')}</span>`).join('<span class="plus">+</span>')}</div>`}
-function stepSolved(revealed,note){const q=state.q,st=q.steps[state.step];state.stepDone=true;if(st.kind==='name'&&$('nameIn'))$('nameIn').disabled=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);
+function stepSolved(revealed,note){const q=state.q,st=q.steps[state.step];state.stepDone=true;if(st.kind==='name'&&$('nameIn'))$('nameIn').disabled=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);ddBtns();
  if(st.kind==='mc')$('questionArea').querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.key===st.answer)b.classList.add('right')});
  if(revealed)state.assistedQ=true;
  const last=state.step===q.steps.length-1;
@@ -1888,8 +1908,8 @@ function stepSolved(revealed,note){const q=state.q,st=q.steps[state.step];state.
  if(st.kind==='name'){const S=nameSets(st.comp.name);extra=`<div>${revealed?'<b>Answer:</b> ':''}<b>${esc(S.prim)}</b>${S.show.length>1?` <small>(also accepted: ${S.show.slice(1).map(esc).join(', ')})</small>`:''}</div>`+(note?`<div><small>${note}</small></div>`:'')}
  const fullRx=last&&state.mode!=='identify'?(q.road?`<div><b>Full roadmap:</b></div>${roadHTML(q,2,state.qStyle)}`:`<div><b>Full reaction:</b></div>${rxnHTML(q.r,{re:'struct',pr:'struct'},state.qStyle)}`):'';
  const saltNote=(last&&!q.road&&q.r.salt?` <i>The salt formed is ${esc(q.r.salt)}.</i>`:'')+(last?medHTML(q):'');
- if(!last){fb('good',(revealed?'👀 ':'✅ Correct! ')+st.why+extra+`<div><button type="button" class="action primary contBtn" id="contBtn">Continue to step ${state.step+2} →</button></div>`);$('contBtn').onclick=()=>{state.step++;renderStep();if(window.ddView)ddView.toQuestion($('practice'));else $('practice').scrollIntoView({behavior:'smooth',block:'start'})};return}
- state.done=true;
+ if(!last){fb('good',(revealed?'👀 ':'✅ Correct! ')+st.why+extra+`<div><button type="button" class="action primary contBtn dd-btn dd-wide" id="contBtn">Continue to step ${state.step+2} →</button></div>`);$('contBtn').onclick=()=>{state.step++;renderStep();if(window.ddView)ddView.toQuestion($('practice'));else $('practice').scrollIntoView({behavior:'smooth',block:'start'})};return}
+ state.done=true;ddBtns();
  if(state.assistedQ){state.assisted++;state.streak=0;fb('good','👀 '+st.why+saltNote+extra+fullRx+'<br><small>Assisted: this question earns no point. Try the next one on your own.</small><div style="margin-top:6px"><button type="button" class="linkbtn" id="fbVid">🎥 Review this with Dr. Dan’s video</button></div>');if($('fbVid'))$('fbVid').onclick=openVideo;awardXP(true)}
  else{state.correct++;state.streak++;confetti();cappy(state.streak>=5||q.road||state.mode==='full'?'victory':'correct',3200);fb('good','✅ Correct! '+st.why+saltNote+extra+fullRx);awardXP(false)}
  updateStats()}
@@ -1961,7 +1981,7 @@ document.addEventListener('keydown',e=>{if(!SEL.size)return;const t=e.target;if(
 document.querySelectorAll('.bi-slot').forEach(e=>{e.outerHTML=BICON[e.dataset.i]||''});
 $('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=()=>{nextQ();/* keep the new question on screen, also in Canvas */if(window.ddView)ddView.toQuestion($('practice'))};
 /* New Question button under the explanation (Dr. Dan, 2026-12-08): shows after a wrong try or once the question is finished (also in Exam Practice), and does what that mode's own New Question does */
-(function(){const r=$('fbNextRow'),f=$('feedback'),h=$('fbxHost');if(!r||!f)return;const card=()=>{const c=h&&h.querySelector('.fbx-card');return c&&c.getClientRects().length?c:null};const sync=()=>{const c=card();const on=c?!!(c.querySelector('.fbx-next.go')||(c.querySelector('.fbx-opt.wrong')&&c.querySelector('.fbx-fb').textContent.trim())):!!(state.q&&f.textContent.trim()&&(state.done||(f.classList.contains('bad')&&(state.q.ddLogged||document.querySelector('#questionArea .wrong')))));if(r.hidden===on)r.hidden=!on};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});if(h)new MutationObserver(sync).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});new MutationObserver(sync).observe($('practice'),{attributes:true});document.addEventListener('click',e=>{if(!e.target.closest('#fbNextBtn'))setTimeout(sync,0)});$('fbNextBtn').onclick=e=>{e.stopPropagation();const c=card();const t=c||$('practice');if(c){const b=c.querySelector('.fbx-next');if(b)b.click()}else $('nextBtn').click();sync();/* jump, not smooth: iOS Safari cancels a long smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion(t,{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t,{behavior:'auto'}),250)}}})();
+(function(){const r=$('fbNextRow'),f=$('feedback'),h=$('fbxHost');if(!r||!f)return;const card=()=>{const c=h&&h.querySelector('.fbx-card');return c&&c.getClientRects().length?c:null};const sync=()=>{const c=card();const on=c?!!(c.querySelector('.fbx-next.go')||(c.querySelector('.fbx-opt.wrong')&&c.querySelector('.fbx-fb').textContent.trim())):!!(state.q&&f.textContent.trim()&&(state.done||(f.classList.contains('bad')&&(state.q.ddLogged||document.querySelector('#questionArea .wrong')))));if(r.hidden===on)r.hidden=!on;if(on){const fin=c?!!c.querySelector('.fbx-next.go'):!!state.done,b=$('fbNextBtn'),t=fin?'Next question →':'Skip ↻';b.className=fin?'dd-btn dd-wide':'dd-btn-quiet';if(b.textContent!==t)b.textContent=t}};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});if(h)new MutationObserver(sync).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});new MutationObserver(sync).observe($('practice'),{attributes:true});document.addEventListener('click',e=>{if(!e.target.closest('#fbNextBtn'))setTimeout(sync,0)});$('fbNextBtn').onclick=e=>{e.stopPropagation();const c=card();const t=c||$('practice');if(c){const b=c.querySelector('.fbx-next');if(b)b.click()}else $('nextBtn').click();sync();/* jump, not smooth: iOS Safari cancels a long smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion(t,{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t,{behavior:'auto'}),250)}}})();
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ================= the right video for each question ================= */
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
@@ -2025,17 +2045,20 @@ if(EMBED){const key='orgrxn-embed-'+EMBED.id,post=m=>{try{if(parent!==window)par
 else{buildModes();renderRef();renderJourney();nextQ();
  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?rx= link (textbook and lab boxes) and never in ?embed=1; 🧭 Tour replays it */
  if(window.ddTour)ddTour.init({id:'organicreactions',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,auto:()=>{const p=new URLSearchParams(location.search);return !['mode','rx','embed'].some(k=>p.has(k))},steps:()=>[
-  ['#modeGrid','All the modes. New? Start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
+  ['#modeGrid','The modes go in order: <b>Learn</b>, then <b>Practice</b>, then <b>Test yourself</b>. New? Start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
+  ['#howTo','<b>More tips</b>: how to draw, the lasso, and what each mode does.'],
   ['#refBtn','<b>Reference</b>: every reaction in one place. Tap it any time.'],
+  ['#nextBtn','Want a different question? Tap <b>Skip ↻</b>.'],
   ['.controls','Pick which <b>Reactions</b> to practice and how the <b>Structures</b> are drawn: Skeletal, Condensed, Expanded, or 🔀 Mixed.'],
-  ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point. After the explanation, a <b>New Question ↻</b> button sits right under it.'],
+  ['#questionArea','Your question is here. Answer it here.'],
+  ['#btnRow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> explains it but earns no point. After the explanation, <b>Next question →</b> shows up right under it.'],
   ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.'],
   ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }
 </script>
 <style id="embedStyles">
 /* ?embed=1 lab mode: only the drawing question */
-html.embed .hero,html.embed #howTo,html.embed #modeGrid,html.embed #journey,html.embed #videoDetails,html.embed .footer-note,html.embed #nextBtn,html.embed .statbar,html.embed #setSel,html.embed label[for="setSel"],html.embed #fbxHost{display:none!important}
+html.embed .hero,html.embed .dd-steps,html.embed .dd-help,html.embed #howTo,html.embed #modeGrid,html.embed #journey,html.embed #videoDetails,html.embed .footer-note,html.embed #nextBtn,html.embed .statbar,html.embed #setSel,html.embed label[for="setSel"],html.embed #fbxHost{display:none!important}
 html.embed [hidden]{display:none!important}html.embed .app{padding:0}html.embed #practice{margin:0}
 </style>
 <script id="canvasAutoResize">/* Canvas auto-resize now comes from brand/embed.js */if(window.parent!==window)document.body.classList.add('canvas-embedded');</script>

@@ -52,6 +52,9 @@ details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12
 .action.secondary{background:#f1ece2}.action.secondary:hover{background:#e8e1d3}
 .action.next{background:#263840;color:#fff}.action:disabled{opacity:.55;cursor:default}
 #nextBtn{min-height:44px;padding:8px 18px}
+/* second New Question under the explanation (Dr. Dan, 2026-12-08) */
+.fb-next-row{display:flex;justify-content:flex-end;margin-top:10px}.fb-next-row[hidden]{display:none}#fbNextBtn{min-height:44px;padding:8px 18px}
+@media (max-width:700px){#fbNextBtn{flex:1 1 100%}}
 .footer-note{color:var(--muted);font-size:13px;margin:8px 0}
 .style-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px;font-weight:800;flex-wrap:wrap}
 .style-row select{min-height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:4px 10px;font-weight:700}
@@ -919,6 +922,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
 <div class="btn-row"><button class="action primary" id="checkBtn"><span class="bi-slot" data-i="check"></span>Check Answer</button><button class="action secondary" id="hintBtn"><span class="bi-slot" data-i="hint"></span>Hint</button><button class="action secondary" id="showBtn"><span class="bi-slot" data-i="show"></span>Show Answer</button></div>
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
+<div class="fb-next-row" id="fbNextRow" hidden><button class="action next" id="fbNextBtn" type="button">New Question ↻</button></div>
 </section>
 <details class="card journey" id="journey"><summary>🌟 Chemistry Journey <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
 <div class="xp-row"><span id="xpLevel">Level 1</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><span id="xpText">0 / 100 XP</span></div>
@@ -1956,6 +1960,8 @@ document.addEventListener('keydown',e=>{if(!SEL.size)return;const t=e.target;if(
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setRef(false)});}
 document.querySelectorAll('.bi-slot').forEach(e=>{e.outerHTML=BICON[e.dataset.i]||''});
 $('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=()=>{nextQ();/* keep the new question on screen, also in Canvas */if(window.ddView)ddView.toQuestion($('practice'))};
+/* New Question button under the explanation (Dr. Dan, 2026-12-08): shows after a wrong try or once the question is finished (also in Exam Practice), and does what that mode's own New Question does */
+(function(){const r=$('fbNextRow'),f=$('feedback'),h=$('fbxHost');if(!r||!f)return;const card=()=>{const c=h&&h.querySelector('.fbx-card');return c&&c.getClientRects().length?c:null};const sync=()=>{const c=card();const on=c?!!(c.querySelector('.fbx-next.go')||(c.querySelector('.fbx-opt.wrong')&&c.querySelector('.fbx-fb').textContent.trim())):!!(state.q&&f.textContent.trim()&&(state.done||(f.classList.contains('bad')&&(state.q.ddLogged||document.querySelector('#questionArea .wrong')))));if(r.hidden===on)r.hidden=!on};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});if(h)new MutationObserver(sync).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});new MutationObserver(sync).observe($('practice'),{attributes:true});document.addEventListener('click',e=>{if(!e.target.closest('#fbNextBtn'))setTimeout(sync,0)});$('fbNextBtn').onclick=e=>{e.stopPropagation();const c=card();const t=c||$('practice');if(c){const b=c.querySelector('.fbx-next');if(b)b.click()}else $('nextBtn').click();sync();/* jump, not smooth: iOS Safari cancels a long smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion(t,{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t,{behavior:'auto'}),250)}}})();
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ================= the right video for each question ================= */
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
@@ -2022,7 +2028,7 @@ else{buildModes();renderRef();renderJourney();nextQ();
   ['#modeGrid','All the modes. New? Start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
   ['#refBtn','<b>Reference</b>: every reaction in one place. Tap it any time.'],
   ['.controls','Pick which <b>Reactions</b> to practice and how the <b>Structures</b> are drawn: Skeletal, Condensed, Expanded, or 🔀 Mixed.'],
-  ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point.'],
+  ['#questionArea','Your question is here. Answer, then <b>Check Answer</b>. <b>Hint</b> gives a clue. <b>Show Answer</b> explains it but earns no point. After the explanation, a <b>New Question ↻</b> button sits right under it.'],
   ['#journey','<b>🌟 Chemistry Journey</b>: your XP, level, and badges. Saved on this device.'],
   ['#videoDetails','<b>🎥 Learn with Dr. Dan</b>: short videos matched to the question you are on.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 }

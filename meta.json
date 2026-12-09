@@ -29,7 +29,7 @@
   ],
   "logo": "logo.png",
   "status": "working",
-  "version": "17",
+  "version": "17.1",
   "provides": [
     {
       "what": "Drawing pad with lasso, structure checker, typed names with alternates, line/condensed/expanded styles",

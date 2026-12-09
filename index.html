@@ -456,13 +456,13 @@ img.badge-art{display:block;border-radius:50%;filter:drop-shadow(0 2px 3px #0002
 .fbx .fbx-opt.right{border-color:#4fa36a;background:#e8f7ec}.fbx .fbx-opt.right .fbx-L{background:#4fa36a;color:#fff}
 .fbx .fbx-opt.wrong{border-color:#d9776f;background:#fdeeed}.fbx .fbx-opt.wrong .fbx-L{background:#d9776f;color:#fff}
 .fbx .fbx-opt:disabled{cursor:default;color:inherit}
-.fbx .fbx-btns{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:10px;margin-top:14px}
-.fbx .fbx-btn{border:0;border-radius:14px;padding:11px 14px;font:inherit;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;transition:transform .08s}
+.fbx .fbx-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.fbx .fbx-btn{font:inherit;cursor:pointer}.fbx .fbx-btn[hidden]{display:none}.fbx .fbx-check,.fbx .fbx-next.dd-btn{grid-column:1/-1}.fbx .fbx-next.dd-btn-quiet{grid-column:auto}
+
 .fbx .fbx-btn:active:not(:disabled){transform:translateY(2px)}.fbx .fbx-btn:disabled{opacity:.5;cursor:default}
-.fbx .fbx-check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
-.fbx .fbx-hintb{background:#fff3c9;color:#5a4410;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
-.fbx .fbx-next{background:#fff;color:#b5483d;border:2px solid #f2b8b0;box-shadow:0 3px 0 #ecc6c0}
-.fbx .fbx-next.go{background:linear-gradient(180deg,#ef8a7f,#de6658);color:#fff;border-color:transparent;box-shadow:0 4px 0 #b84c40}
+
+
+
+
 .fbx .fbx-hint{margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}
 .fbx .fbx-hint[hidden]{display:none}
 .fbx .fbx-fb{margin-top:10px;border-radius:14px;line-height:1.5}
@@ -817,8 +817,7 @@ function fbxMount(root,items,opts){
  root.classList.add('fbx');
  root.innerHTML=`<div class="fbx-card"><div class="fbx-head"><label class="fbx-tsel"><span>Topic</span><select aria-label="Choose a topic"></select></label><div class="fbx-score" aria-live="polite"></div></div>
 <div class="fbx-note" hidden></div><div class="fbx-meta"></div><div class="fbx-q"></div><div class="fbx-opts" role="group" aria-label="Answer choices"></div>
-<div class="fbx-btns"><button type="button" class="fbx-btn fbx-check">Check</button><button type="button" class="fbx-btn fbx-hintb">💡 Hint</button><button type="button" class="fbx-btn fbx-next">New Question ▸</button></div>
-<div class="fbx-hint" hidden></div><div class="fbx-fb" role="status" aria-live="polite"></div></div>`;
+<div class="fbx-hint" hidden></div><div class="fbx-fb" role="status" aria-live="polite"></div> <div class="fbx-btns"><button type="button" class="fbx-btn fbx-check dd-btn">Check Answer</button><button type="button" class="fbx-btn fbx-hintb dd-btn-soft dd-hint">💡 Hint</button><button type="button" class="fbx-btn fbx-next dd-btn-quiet">Skip ↻</button></div></div>`;
  const E=c=>root.querySelector('.fbx-'+c),sel=E('tsel').querySelector('select');
  const inPool=q=>P.topic==='all'||tk(q)===P.topic,pool=()=>items.filter(inPool);
  function acc(t){const a=P.byT[t];return a&&a[1]?Math.round(100*a[0]/a[1])+'%':''}
@@ -838,7 +837,7 @@ function fbxMount(root,items,opts){
   return byId[P.deck.splice(i,1)[0]]}
  function show(q){S.q=q;S.order=opts.shuffle===false?[0,1,2,3]:shuf([0,1,2,3]);S.sel=null;S.tries=0;S.picks=[];S.done=false;S.hinted=false;P.cur=q?q.id:null;save();
   note(S.note);S.note='';E('hint').hidden=true;E('hint').innerHTML='';fb('','');
-  const ck=E('check'),hb=E('hintb'),nx=E('next');nx.classList.remove('go');
+  /* button standard (2026-12-09, hand-edited: build_fbx.py is gone): one filled button at a time. The button row sits under the explanation; before an answer it is Check + Hint + a quiet Skip; once the question is over Check and Hint hide and Skip becomes the filled Next question. */const ck=E('check'),hb=E('hintb'),nx=E('next');nx.classList.remove('go','dd-btn');nx.classList.add('dd-btn-quiet');nx.textContent='Skip ↻';ck.hidden=hb.hidden=false;
   if(!q){E('meta').innerHTML='';E('q').innerHTML='<div class="fbx-empty">No questions for this topic yet.</div>';E('opts').innerHTML='';ck.disabled=hb.disabled=true;score();return}
   ck.disabled=false;hb.disabled=!q.h;const t=tk(q);
   E('meta').innerHTML=`${S.again?'<span class="fbx-chip again">🔁 Review</span>':''}<span class="fbx-chip">${TI[t]?TI[t]+' ':''}${esc(tname(t))}</span>${q.k?'<span class="fbx-chip calc">🧮 Calculator</span>':''}<span class="fbx-chip lvl">${FBX_DIFF[q.d]||''}</span>`;
@@ -862,7 +861,7 @@ function fbxMount(root,items,opts){
   const L='ABCD'[S.order.indexOf(0)],txt=String(q.c[0]).startsWith('§')?'':' ('+q.c[0]+')',later='<small>🔁 This question will come back later for review.</small>';
   const wy=q.y?'<details class="fbx-why" open><summary>Why the other choices are wrong</summary><ul>'+S.order.filter(k=>k!==0&&q.y[k-1]).map(k=>'<li><b>'+'ABCD'[S.order.indexOf(k)]+(String(q.c[k]).startsWith('§')?'':' '+q.c[k])+'</b>'+((S.picks||[]).includes(k)?' <span class="fbx-pick">(your pick)</span>':'')+'<br>'+q.y[k-1]+'</li>').join('')+'</ul></details>':'';
   fb(solved?'good':'info',(first?'✅ <b>Correct!</b> <b>Why it’s right:</b> '+q.w:solved?'✅ <b>Got it on the second try.</b> <b>Why it’s right:</b> '+q.w+later:`👀 The answer is <b>${L}</b>${txt}. <b>Why:</b> ${q.w}${later}`)+wy);
-  E('check').disabled=true;E('hintb').disabled=true;E('next').classList.add('go');buildSel();score();
+  E('check').disabled=true;E('hintb').disabled=true;E('check').hidden=E('hintb').hidden=true;{const nx=E('next');nx.classList.add('go','dd-btn');nx.classList.remove('dd-btn-quiet');nx.textContent='Next question →'}buildSel();score();
   try{if(opts.onAnswer)opts.onAnswer(q,first,{solved,revealed:!solved,tries:S.tries+(solved?1:0),hinted:S.hinted,review:S.again,topic:tname(t),topicId:t,pick:S.picks&&S.picks.length?S.picks[0]:first?0:'',ver:fbxVer(q)})}catch(e){console.error(e)}
   const f=E('fb');/* ddView (embed.js) also works inside Canvas: keep the question on screen */if(window.ddView){ddView.reveal(f,{keep:E('q')});return}const r=f.getBoundingClientRect();if(r.bottom>innerHeight&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'nearest'})}
  function hint(){if(S.done||!S.q||!S.q.h)return;S.hinted=true;const h=E('hint');h.innerHTML='💡 '+S.q.h;h.hidden=false;E('hintb').disabled=true}
@@ -1981,7 +1980,7 @@ document.addEventListener('keydown',e=>{if(!SEL.size)return;const t=e.target;if(
 document.querySelectorAll('.bi-slot').forEach(e=>{e.outerHTML=BICON[e.dataset.i]||''});
 $('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=()=>{nextQ();/* keep the new question on screen, also in Canvas */if(window.ddView)ddView.toQuestion($('practice'))};
 /* New Question button under the explanation (Dr. Dan, 2026-12-08): shows after a wrong try or once the question is finished (also in Exam Practice), and does what that mode's own New Question does */
-(function(){const r=$('fbNextRow'),f=$('feedback'),h=$('fbxHost');if(!r||!f)return;const card=()=>{const c=h&&h.querySelector('.fbx-card');return c&&c.getClientRects().length?c:null};const sync=()=>{const c=card();const on=c?!!(c.querySelector('.fbx-next.go')||(c.querySelector('.fbx-opt.wrong')&&c.querySelector('.fbx-fb').textContent.trim())):!!(state.q&&f.textContent.trim()&&(state.done||(f.classList.contains('bad')&&(state.q.ddLogged||document.querySelector('#questionArea .wrong')))));if(r.hidden===on)r.hidden=!on;if(on){const fin=c?!!c.querySelector('.fbx-next.go'):!!state.done,b=$('fbNextBtn'),t=fin?'Next question →':'Skip ↻';b.className=fin?'dd-btn dd-wide':'dd-btn-quiet';if(b.textContent!==t)b.textContent=t}};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});if(h)new MutationObserver(sync).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});new MutationObserver(sync).observe($('practice'),{attributes:true});document.addEventListener('click',e=>{if(!e.target.closest('#fbNextBtn'))setTimeout(sync,0)});$('fbNextBtn').onclick=e=>{e.stopPropagation();const c=card();const t=c||$('practice');if(c){const b=c.querySelector('.fbx-next');if(b)b.click()}else $('nextBtn').click();sync();/* jump, not smooth: iOS Safari cancels a long smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion(t,{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t,{behavior:'auto'}),250)}}})();
+(function(){const r=$('fbNextRow'),f=$('feedback'),h=$('fbxHost');if(!r||!f)return;const card=()=>{const c=h&&h.querySelector('.fbx-card');return c&&c.getClientRects().length?c:null};const sync=()=>{const c=card();const on=c?false/* Exam Practice: the module's own Next question (button standard) */:!!(state.q&&f.textContent.trim()&&(state.done||(f.classList.contains('bad')&&(state.q.ddLogged||document.querySelector('#questionArea .wrong')))));if(r.hidden===on)r.hidden=!on;if(on){const fin=c?!!c.querySelector('.fbx-next.go'):!!state.done,b=$('fbNextBtn'),t=fin?'Next question →':'Skip ↻';b.className=fin?'dd-btn dd-wide':'dd-btn-quiet';if(b.textContent!==t)b.textContent=t}};new MutationObserver(sync).observe(f,{childList:true,subtree:true,characterData:true});if(h)new MutationObserver(sync).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});new MutationObserver(sync).observe($('practice'),{attributes:true});document.addEventListener('click',e=>{if(!e.target.closest('#fbNextBtn'))setTimeout(sync,0)});$('fbNextBtn').onclick=e=>{e.stopPropagation();const c=card();const t=c||$('practice');if(c){const b=c.querySelector('.fbx-next');if(b)b.click()}else $('nextBtn').click();sync();/* jump, not smooth: iOS Safari cancels a long smooth scroll while the new question draws (same as Equilibrium Park) */if(window.ddView){ddView.toQuestion(t,{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion(t,{behavior:'auto'}),250)}}})();
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ================= the right video for each question ================= */
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';

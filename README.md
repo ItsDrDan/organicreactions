@@ -9,3 +9,5 @@ Interactive study game by Dr. Dan (ItsDrDan) for CHEM 3B organic reactions.
 - **Full Reaction**: reactant, reaction type, product, then name it
 
 Single self-contained `index.html`; works on GitHub Pages and embedded in Canvas.
+
+v17.2 (desktop layout, 2026-12-15): a wide-screen layout (1100 px and wider). The mode list runs down the left and the question card sits beside it, so a question shows without scrolling (card starts at about 320 px instead of 810). Reaction drawings are drawn up to 1.6 times larger on wide screens (the deskMol script; SVG, so they stay sharp). Phones and tablets are unchanged.

@@ -1189,6 +1189,10 @@ const h2Alts=e=>e.straight?Array.from({length:Math.floor(e.straight/2)},(_,k)=>a
 /* ================= reaction templates ================= */
 /* each returns {key,type,cls,set,reactants,cond,products,draw:[idx],rev:{idx,alts,prompt}|null,rule,hint,salt} */
 const MK='Markovnikov’s rule: the H adds to the C=C carbon that already has more H atoms, so the new group ends up on the more substituted carbon.';
+/* symmetric alkenes (ethene, 2-butene, 3-hexene, cyclohexene): both C=C carbons have the same number of H atoms, so Markovnikov’s rule decides nothing (2026-12-23) */
+const symAlk=e=>[alkene(2,1).smi,alkene(4,2).smi,alkene(6,3).smi,CY.ene.smi].includes(e.alk.smi);
+const mkRule=e=>symAlk(e)?'Both C=C carbons have the same number of H atoms, so Markovnikov’s rule is not needed: either way gives the same product.':MK;
+const mkRev=(e,rule,hint,X)=>e.alts&&e.alts.length>1?{revRule:`${rule} ${MK} (If both C=C carbons have the same number of H atoms, either one can take the ${X}.)`,revHint:hint}:{};
 const TPL={
  combustion(){const u=Math.random();const c=u<.12?{f:C('C1CCCCC1','cyclohexane'),C:6,H:12,O:0}:u<.35?(n=>({f:alcohol(n,1),C:n,H:2*n+2,O:1}))(rnd(1,3)):(n=>({f:alkane(n),C:n,H:2*n+2,O:0}))(rnd(1,8));
   let a=1,o=(2*c.C+c.H/2-c.O)/2,co=c.C,w=c.H/2;if(o%1){a*=2;o*=2;co*=2;w*=2}
@@ -1208,13 +1212,15 @@ const TPL={
   return {type:'Halogenation (addition)',cls:'Addition',set:'hydrocarbon',reactants:[e.alk,T(X+'₂')],cond:'',products:[p],draw:[0],rev:{idx:[0],alts:[[e.alk.smi]],prompt:`Draw the alkene that reacts with ${X}₂ to give ${p.name}.`},
    rule:`Halogenation of an alkene is an addition: the ${X}–${X} bond breaks and one ${X} adds to each carbon of the C=C. The two ${X} atoms end up on neighboring carbons.`,hint:`Erase the second line of the C=C and put one ${X} on each of those two carbons.`}},
  hydrohalogenation(){const e=pick(ALK.filter(a=>a.mk)),X=pick(['Cl','Br']),p=e.hx(X);
-  return {type:'Hydrohalogenation',cls:'Addition',set:'hydrocarbon',reactants:[e.alk,T('H'+X)],cond:'',products:[p],draw:[0],
+  const R0=`Hydrohalogenation is an addition: H and ${X} add across the C=C.`,H0=`H${X} adds H to one C=C carbon and ${X} to the other.`,H1=`${H0} Put the ${X} on the carbon with fewer H atoms.`;
+  return {...mkRev(e,R0,H1,X),type:'Hydrohalogenation',cls:'Addition',set:'hydrocarbon',reactants:[e.alk,T('H'+X)],cond:'',products:[p],draw:[0],
    rev:e.rv?{idx:[0],alts:e.alts.map(a=>[a.smi]),prompt:`Draw an alkene that reacts with H${X} to give ${p.name} as the major product.${e.alts.length>1?' Either correct alkene counts.':''}`}:null,
-   rule:`Hydrohalogenation is an addition: H and ${X} add across the C=C. ${MK}`,hint:`H${X} adds H to one C=C carbon and ${X} to the other. Put the ${X} on the carbon with fewer H atoms.`}},
+   rule:`${R0} ${mkRule(e)}`,hint:symAlk(e)?`${H0} Both C=C carbons have the same number of H atoms, so either one can take the ${X}.`:H1}},
  hydration(){const e=pick(ALK.filter(a=>a.mk)),p=e.oh;
-  return {type:'Hydration',cls:'Addition',set:'alcohol',reactants:[e.alk,T('H₂O')],cond:'H⁺ (H₂SO₄)',products:[p],draw:[0],
+  const R0='Hydration is an addition: water adds across the C=C as H and OH, making an alcohol.',H0='Water adds as H– and –OH across the double bond.',H1=`${H0} The OH goes on the C=C carbon with fewer H atoms.`;
+  return {...mkRev(e,R0,H1,'OH'),type:'Hydration',cls:'Addition',set:'alcohol',reactants:[e.alk,T('H₂O')],cond:'H⁺ (H₂SO₄)',products:[p],draw:[0],
    rev:e.rv?{idx:[0],alts:e.alts.map(a=>[a.smi]),prompt:`Draw an alkene that reacts with H₂O (H⁺) to give ${p.name} as the major product.${e.alts.length>1?' Either correct alkene counts.':''}`}:null,
-   rule:`Hydration is an addition: water adds across the C=C as H and OH, making an alcohol. ${MK}`,hint:'Water adds as H– and –OH across the double bond. The OH goes on the C=C carbon with fewer H atoms.'}},
+   rule:`${R0} ${mkRule(e)}`,hint:symAlk(e)?`${H0} Both C=C carbons have the same number of H atoms, so either one can take the OH.`:H1}},
  dehydration(){const r=pick([{al:alcohol(2,1),ene:alkene(2,1),alts:[alcohol(2,1)]},{al:alcohol(3,1),ene:alkene(3,1),alts:[alcohol(3,1),alcohol(3,2)]},{al:alcohol(3,2),ene:alkene(3,1),alts:[alcohol(3,1),alcohol(3,2)]},{al:CY.ol,ene:CY.ene,alts:[CY.ol]},{al:IB.ol,ene:IB.ene,alts:[IB.ol,IB.ol1]},{al:alcohol(5,3),ene:alkene(5,2),alts:[alcohol(5,3),alcohol(5,2)]},{al:MB.ol,ene:MB.ene,alts:[MB.ol,MB.ol3]}]);
   return {type:'Dehydration',cls:'Elimination',set:'alcohol',reactants:[r.al],cond:'H₂SO₄, heat',products:[r.ene,T('H₂O')],draw:[0],
    rev:{idx:[0],alts:r.alts.map(a=>[a.smi]),prompt:`Draw an alcohol that loses water (H₂SO₄, heat) to give ${r.ene.name} as the major product.${r.alts.length>1?' Any correct alcohol counts.':''}`},
@@ -1243,7 +1249,7 @@ const TPL={
    rule:'Acid hydrolysis of an ester is the reverse of esterification: water splits the C–O bond next to the C=O. The carbonyl side becomes a carboxylic acid and the O–alkyl side becomes an alcohol.',hint:'Break the single C–O bond next to the C=O. Add OH to the carbonyl carbon and H to the other O.'}},
  saponification(){const a=rnd(1,4),b=rnd(1,4),es=ester(a,b),cx=carbox(a),al=alcohol(b,1);
   return {type:'Saponification',cls:'Hydrolysis',excl:['Hydrolysis','Substitution'],set:'acid',reactants:[es,T('NaOH')],cond:'heat',products:[cx,T('Na⁺'),al],draw:[0,2],salt:saltName(a),rev:{idx:[0],prompt:`Heating an ester with NaOH gave ${saltName(a)} and ${al.name}. Draw the ester.`},
-   rule:`Saponification is the hydrolysis of an ester in base (NaOH). The C–O bond next to the C=O breaks: the acid part comes out as its carboxylate salt (${saltName(a)}) and the O–alkyl part becomes an alcohol. This is how soap is made from fats.`,hint:'Same split as ester hydrolysis, but in base the acid part ends up as –COO⁻ (with Na⁺). Use ± Charge to put a − on the O.'}},
+   rule:`Saponification is the hydrolysis of an ester in base (NaOH). The C–O bond next to the C=O breaks: the acid part comes out as its carboxylate salt (${saltName(a)}) and the O–alkyl part becomes an alcohol. This is how soap is made from fats.`,hint:'Same split as ester hydrolysis, but in base the acid part ends up as –COO⁻ (with Na⁺) and the O–alkyl part becomes an alcohol (no charge). Use ± Charge to put a − on the O of the acid part.'}},
  amidation(){const a=rnd(1,4),am=Math.random()<.4?null:pick([AMINES[0],AMINES[1],AMINES[3]]);const ac=acid(a),pr=amide(a,am?(am.r||'dm'):0);
   return {type:'Amidation',cls:'Condensation',excl:['Substitution'],set:'acid',reactants:am?[ac,C(am.smi,am.name)]:[ac,T('NH₃')],cond:'heat',products:[pr,T('H₂O')],draw:[0],
    rev:am?{idx:[0,1],prompt:`${cap(pr.name)} was made from a carboxylic acid and an amine. Draw both, as two separate molecules.`}:{idx:[0],prompt:`${cap(pr.name)} was made by heating a carboxylic acid with NH₃. Draw the carboxylic acid.`},
@@ -1264,14 +1270,14 @@ const TPL={
    rule:'Acetal formation: TWO alcohol molecules react with the C=O. The first makes a hemiacetal; the second replaces its –OH, releasing H₂O. The carbon ends up with two –OR groups and no –OH.',hint:'Remove the C=O oxygen (it leaves in water) and put two –O–R groups from the alcohol on that carbon.'}},
  neutralAcid(){const n=rnd(1,5),ac=acid(n),cx=carbox(n);
   return {type:'Neutralization',cls:'Acid–base',set:'acid',reactants:[ac,T('NaOH')],cond:'',products:[cx,T('Na⁺'),T('H₂O')],draw:[0],salt:saltName(n),rev:{idx:[0],prompt:`Draw the carboxylic acid that NaOH neutralized to give ${saltName(n)}.`},
-   rule:`Neutralization: the base (OH⁻) removes the acidic H from –COOH, giving a carboxylate ion (–COO⁻) and water. With Na⁺ the salt is ${saltName(n)}.`,hint:'Only the H on the –COOH oxygen is removed. That O gets a − charge (use ± Charge).'}},
+   rule:`Neutralization: the base (OH⁻) removes the acidic H from –COOH, giving a carboxylate ion (–COO⁻) and water. With Na⁺ the salt is ${saltName(n)}.`,hint:'Only the H on the –COOH oxygen is removed. That O gets a − charge (use ± Charge).',revHint:'The acid lost only the H on its –COOH oxygen to make the ion. Put that H back.'}},
  /* lab-only (weight 0): the Lucas reaction for the CHEM 3B Exp 4 model step (?embed=1&rx=lucas); never in normal play */
  lucas(){return {type:'Substitution (Lucas test)',cls:'Substitution',set:'alcohol',reactants:[C('CC(C)(C)O','2-methyl-2-propanol (t-butyl alcohol)'),T('HCl')],cond:'ZnCl₂',products:[C('CC(C)(C)Cl','2-chloro-2-methylpropane (t-butyl chloride)'),T('H₂O')],draw:[0],
    rev:{idx:[0],prompt:'Draw the 3° alcohol that reacted with HCl (ZnCl₂) to give 2-chloro-2-methylpropane.'},
    rule:'Lucas reaction: HCl (with ZnCl₂) replaces the –OH of an alcohol with –Cl. The –OH leaves with the H of HCl as water. A 3° alcohol reacts in seconds, so the tube turns cloudy as the alkyl chloride separates.',hint:'The carbon skeleton does not change. Look at what HCl brings in and what leaves as water.'}},
  neutralAmine(){const am=pick(AMINES);
   return {type:'Neutralization',cls:'Acid–base',set:'acid',reactants:[C(am.smi,am.name),T('HCl')],cond:'',products:[am.ion,T('Cl⁻')],draw:[0],salt:am.salt,rev:{idx:[0],prompt:`Draw the amine that reacted with HCl to give ${am.salt}.`},
-   rule:`Amines are weak bases. The lone pair on N picks up H⁺ from HCl, making an ammonium ion (N⁺ with one more H) and Cl⁻. The salt is ${am.salt}.`,hint:'Add an H⁺ to the nitrogen: it now has four bonds and a + charge (use ± Charge on N).'}}
+   rule:`Amines are weak bases. The lone pair on N picks up H⁺ from HCl, making an ammonium ion (N⁺ with one more H) and Cl⁻. The salt is ${am.salt}.`,hint:'Add an H⁺ to the nitrogen: it now has four bonds and a + charge (use ± Charge on N).',revHint:'The nitrogen picked up an H⁺ to make the ion. Take that H⁺ off to get back to the neutral amine.'}}
 };
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const WEIGHT={combustion:1,substitution:2,hydrogenation:3,halogenAdd:2,hydrohalogenation:3,hydration:3,dehydration:3,ox1Ald:2,ox1Acid:2,oxAldAcid:1,ox2:3,reduction:3,esterification:3,esterHydrolysis:2,saponification:2,amidation:2,amideHydrolysis:2,amideBase:2,hemiacetal:2,acetal:2,neutralAcid:2,neutralAmine:2,lucas:0};
@@ -1385,12 +1391,14 @@ function roadHTML(q,shown,st){const [r1,r2]=q.road;const start=r1.reactants.find
  return `<div class="rxn roadmap">${startHTML}${arrowHTML('1: '+condLabel(r1))}${box([mid],shown>=1)}${arrowHTML('2: '+condLabel(r2))}${box(fin,shown>=2)}</div>`}
 
 /* ================= names: accepted variants ================= */
-const ACYL={methanoate:'formate',ethanoate:'acetate',propanoate:'propionate',butanoate:'butyrate',methanamide:'formamide',ethanamide:'acetamide',propanamide:'propionamide',butanamide:'butyramide',methanoic:'formic',ethanoic:'acetic',propanoic:'propionic',butanoic:'butyric',pentanoic:'valeric'};
+const ACYL={methanoate:'formate',ethanoate:'acetate',propanoate:'propionate',butanoate:'butyrate',methanamide:'formamide',ethanamide:'acetamide',propanamide:'propionamide',butanamide:'butyramide',methanoic:'formic',ethanoic:'acetic',propanoic:'propionic',butanoic:'butyric',pentanoic:'valeric',pentanoate:'valerate'};
 const ALIAS={'methanol':['methyl alcohol','wood alcohol'],'ethanol':['ethyl alcohol','grain alcohol'],'1-propanol':['propyl alcohol','n-propyl alcohol','n-propanol'],'2-propanol':['isopropyl alcohol','isopropanol','rubbing alcohol'],'1-butanol':['butyl alcohol','n-butyl alcohol','n-butanol'],'2-butanol':['sec-butyl alcohol','sec-butanol'],'1-pentanol':['pentyl alcohol','n-pentanol'],'1-hexanol':['hexyl alcohol'],
  '2-methyl-2-propanol':['tert-butyl alcohol','t-butyl alcohol','tert-butanol','t-butanol'],'2-methyl-1-propanol':['isobutyl alcohol','isobutanol'],'2-methylpropene':['isobutylene','isobutene','2-methyl-1-propene'],'2-methylpropane':['isobutane'],'ethene':['ethylene'],'propene':['propylene'],'ethyne':['acetylene'],
  'methanal':['formaldehyde'],'ethanal':['acetaldehyde'],'propanal':['propionaldehyde'],'butanal':['butyraldehyde'],'propanone':['acetone','dimethyl ketone','2-propanone','propan-2-one'],'2-butanone':['butanone','methyl ethyl ketone','ethyl methyl ketone','mek'],'3-pentanone':['diethyl ketone'],'2-pentanone':['methyl propyl ketone'],
  'hexanoic acid':['caproic acid'],'chloromethane':['methyl chloride'],'bromomethane':['methyl bromide'],'chloroethane':['ethyl chloride'],'bromoethane':['ethyl bromide'],'2-chloropropane':['isopropyl chloride'],'2-bromopropane':['isopropyl bromide'],'2-bromo-2-methylpropane':['tert-butyl bromide','t-butyl bromide'],'2-chloro-2-methylpropane':['tert-butyl chloride','t-butyl chloride'],
- 'methylamine':['methanamine','aminomethane'],'ethylamine':['ethanamine','aminoethane'],'propylamine':['1-propanamine','propan-1-amine','n-propylamine'],'dimethylamine':['n-methylmethanamine'],'chlorocyclohexane':['cyclohexyl chloride'],'bromocyclohexane':['cyclohexyl bromide'],'1,2-dibromoethane':['ethylene dibromide'],'1,2-dichloroethane':['ethylene dichloride'],'2,2-dimethoxypropane':['acetone dimethyl acetal'],
+ 'methylamine':['methanamine','aminomethane'],'ethylamine':['ethanamine','aminoethane'],'propylamine':['1-propanamine','propan-1-amine','n-propylamine'],'dimethylamine':['N-methylmethanamine'],'chlorocyclohexane':['cyclohexyl chloride'],'bromocyclohexane':['cyclohexyl bromide'],'1,2-dibromoethane':['ethylene dibromide'],'1,2-dichloroethane':['ethylene dichloride'],'2,2-dimethoxypropane':['acetone dimethyl acetal','acetone dimethyl ketal'],'2,2-diethoxypropane':['acetone diethyl acetal','acetone diethyl ketal'],
+ '1,1-dimethoxyethane':['acetaldehyde dimethyl acetal'],'1,1-diethoxyethane':['acetaldehyde diethyl acetal'],'1,1-dimethoxypropane':['propionaldehyde dimethyl acetal'],'1,1-diethoxypropane':['propionaldehyde diethyl acetal'],'1,1-dimethoxybutane':['butyraldehyde dimethyl acetal'],'1,1-diethoxybutane':['butyraldehyde diethyl acetal'],
+ '2-chlorobutane':['sec-butyl chloride'],'2-bromobutane':['sec-butyl bromide'],'pentanal':['valeraldehyde'],'hexanal':['caproaldehyde'],'2-hexanone':['methyl butyl ketone','butyl methyl ketone'],'3-hexanone':['ethyl propyl ketone'],'cyclohexanol':['cyclohexyl alcohol'],'1,2-dibromopropane':['propylene dibromide'],'1,2-dichloropropane':['propylene dichloride'],
  'lactic acid':['2-hydroxypropanoic acid'],'pyruvic acid':['2-oxopropanoic acid'],'malic acid':['2-hydroxybutanedioic acid','hydroxybutanedioic acid'],'fumaric acid':['(E)-butenedioic acid','trans-butenedioic acid','(E)-but-2-enedioic acid','trans-but-2-enedioic acid'],'oxaloacetic acid':['2-oxobutanedioic acid','oxobutanedioic acid'],'succinic acid':['butanedioic acid']};
 // Commas between locant digits stay significant (1,2- is not 12-); other commas, spaces and hyphens are ignored.
 const normName=t=>String(t).toLowerCase().replace(/[‐‑‒–—―−]/g,'-').replace(/(\d)\s*,\s*(?=\d)/g,'$1#').replace(/[\s\-,'’()_.]/g,'');
@@ -1447,7 +1455,7 @@ function mcType(r){const general=!r.noClass&&Math.random()<.4;const excl=r.excl|
  const wrongWhy={};opts.forEach(o=>{if(o!==ans&&SPECD[o])wrongWhy[o]=`In <b>${esc(o)}</b>, ${esc(SPECD[o])} Compare that with what happened to the reactants here.`});
  return {kind:'mc',prompt:'What type of reaction is this?',options:opts.map(o=>({key:o,html:esc(o)})),answer:ans,wrongWhy,
   hint:'Look at what was added to the reactant, what left, and what happened to any double bonds or the C=O. The reagent above the arrow is a big clue.',
-  why:`<b>${esc(ans)}</b> (${esc(r.cls.toLowerCase())}): ${esc(SPECD[ans])}`}}
+  why:`<b>${esc(ans)}</b>${r.cls.toLowerCase()!==ans.toLowerCase()?` (${esc(r.cls.toLowerCase())})`:''}: ${esc(SPECD[ans])}`}}
 const nameHint='Decode each name: stem = carbon count (meth 1, eth 2, prop 3, but 4, pent 5, hex 6); ending = group (-ane, -ene, -yne, -ol, -al, -one, -oic acid, -oate, -amine, -amide); the number = which carbon the group is on.';
 function drawStepFor(parts,idx,altsOverride,promptText,hint,why){const tgt=idx.map(i=>parts[i]);const accept=altsOverride||[tgt.map(p=>p.smi)];
  const ions=tgt.some(p=>/[+-]\]/.test(p.smi));
@@ -1598,13 +1606,15 @@ Object.entries(LAB_RX).forEach(([k,[base,pred,,fix]])=>{TPL[k]=()=>{const r=tplW
 function partsKey(ps){return ps.map(p=>p.smi).join(' + ')}
 function sameParts(A,B){if(A.length!==B.length)return false;const used=new Array(B.length).fill(false);
  return A.every(a=>{const ga=parseSmi(a.smi);const j=B.findIndex((b,k)=>!used[k]&&iso(ga,parseSmi(b.smi)));if(j<0)return false;used[j]=true;return true})}
+/* hints outside the drawing pad (and for a neutral reactant) leave out the ± Charge button directions */
+const noPad=h=>h.replace(/ \(use ± Charge[^)]*\)| Use ± Charge[^.]*\./g,'');
 function pickStep(r){const corr=r.products.filter(p=>p.smi);let list=[];try{list=(r.traps||TRAPS[r.key](r)||[]).filter(t=>t&&t[0]&&t[0].length&&t[0].every(p=>p&&p.smi&&okMol(p.smi)))}catch(e){console.error(e);return null}
  const kept=[];list.forEach(t=>{try{if(!sameParts(t[0],corr)&&!kept.some(k=>sameParts(k[0],t[0])))kept.push(t)}catch(e){}});
  if(kept.length<3)return null;
  const chosen=[kept[0],...shuf(kept.slice(1)).slice(0,2)];
  const opts=shuf([[corr,''],...chosen]);const wrongWhy={};opts.forEach(([ps,w])=>{if(w)wrongWhy[partsKey(ps)]=w});
  return {kind:'mc',pick:true,prompt:r.pickPrompt?r.pickPrompt:corr.length>1?'Pick the organic products of this reaction.':'Pick the organic product of this reaction.',
-  options:opts.map(([ps])=>({key:partsKey(ps),parts:ps})),answer:partsKey(corr),wrongWhy,hint:r.hint,why:r.rule,label:'Pick product'}}
+  options:opts.map(([ps])=>({key:partsKey(ps),parts:ps})),answer:partsKey(corr),wrongWhy,hint:noPad(r.hint),why:r.rule,label:'Pick product'}}
 
 function buildQuestion(mode){
  if(mode==='road'){const R=genRoad();if(!R)throw new Error('road');const q={road:[R.r1,R.r2],r:R.r1,mode,startName:Math.random()<.4,steps:[]};
@@ -1623,9 +1633,9 @@ function buildQuestion(mode){
  else if(mode==='product'){steps.push(Object.assign(drawStepFor(r.products,r.draw,null,(struct?'Use the reactant structures shown. ':'')+prodPrompt,r.hint,why),{view:{re:struct?'bare':'name',pr:'hidden'},hintShow:'re'}))}
  else if(mode==='reactant'){const idx=r.rev.idx;let pr=r.rev.prompt;const canS=!r.salt&&orgP.every(p=>pr.includes(p.name));const useS=struct&&canS;
   if(useS){orgP.forEach((p,k)=>{pr=pr.split(p.name).join(k?'the other product shown':'the product shown')});pr=cap(pr)}
-  steps.push(Object.assign(drawStepFor(r.reactants,idx,r.rev.alts,pr,r.hint,why),{view:{re:'hidden',pr:useS?'bare':'name',hideIdx:idx},hintShow:'pr',typeLabel:r.type}))}
+  steps.push(Object.assign(drawStepFor(r.reactants,idx,r.rev.alts,pr,r.revHint||noPad(r.hint),r.revRule||why),{view:{re:'hidden',pr:useS?'bare':'name',hideIdx:idx},hintShow:'pr',typeLabel:r.type}))}
  else if(mode==='name'){const doR=canNameRe(r)&&(!r.draw||Math.random()<.3);
-  if(doR){const i=r.rev.idx[0];steps.push(Object.assign(nameStep(r.reactants[i],'Name the starting material (the “?”) that formed the '+(orgP.length>1?'products':'product')+' shown.',{re:'hidden',pr:'bare',hideIdx:[i]},'Name reactant',why),{typeLabel:r.type}))}
+  if(doR){const i=r.rev.idx[0];steps.push(Object.assign(nameStep(r.reactants[i],'Name the '+(orgP.some(p=>groupWord(p)==='carboxylic acid')&&r.cls==='Oxidation'?'starting '+groupWord(r.reactants[i]):'starting material')+' (the “?”) that formed the '+(orgP.length>1?'products':'product')+' shown.',{re:'hidden',pr:'bare',hideIdx:[i]},'Name reactant',why),{typeLabel:r.type}))}
   else{const i=pick(r.draw),p=r.products[i];steps.push(nameStep(p,`Name the ${orgP.length>1?groupWord(p)+' product':'organic product'} of this reaction.`,{re:'bare',pr:'hidden'},'Name product',why))}}
  else{const orgIdx=r.reactants.map((p,i)=>p.smi?i:-1).filter(i=>i>=0);const nameStart=struct&&orgIdx.length===1;
   if(nameStart)steps.push(nameStep(r.reactants[orgIdx[0]],'Step 1: name the reactant shown.',{re:'bare',pr:'hidden'},'Name reactant','Good. Now decide what kind of reaction this is.'));
@@ -1956,7 +1966,7 @@ function hint(){if(state.stepDone)return;const q=state.q,st=q.steps[state.step];
  if(st.kind==='name'&&st.view.pr==='hidden'&&state.mode==='name')h+=`<div style="margin-top:6px">${esc(r_hint(q.r))}</div>`;
  const vv=videosFor()[0];if(vv)h+=`<div style="margin-top:8px"><button type="button" class="linkbtn" id="hintVid">🎥 Stuck? Watch Dr. Dan explain this (${mmss(vv.t)}, ${esc(vv.note||'video')})</button></div>`;
  $('hintBox').innerHTML=h;$('hintBox').className='hintbox show';if($('hintVid'))$('hintVid').onclick=openVideo}
-const r_hint=r=>'Reaction clue: '+r.hint;
+const r_hint=r=>'Reaction clue: '+noPad(r.hint);
 function show(){if(state.stepDone)return;const st=state.q.steps[state.step];if(st.kind==='mc')state.selected=st.answer;stepSolved(true)}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;/* shared celebrations (games/brand/party.v1.js) */const box=$('celebrate'),cols=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6','#f2a8c4'];for(let i=0;i<55;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=cols[i%6];p.style.animationDelay=Math.random()*.5+'s';box.appendChild(p);setTimeout(()=>p.remove(),3600)}}
 const REF=[

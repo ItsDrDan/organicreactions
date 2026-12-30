@@ -2093,12 +2093,16 @@ function renderStep(fresh){const q=state.q,st=q.steps[state.step];state.selected
 /* one filled button at a time (button standard, 2026-12-08): once a step is solved or shown, Check / Hint / Show answer hide (Continue → or Next question → shows under the explanation); Skip hides once the question is finished */
 function ddBtns(){const done=!!state.stepDone&&!!state.q;$('btnRow').hidden=done;$('nextBtn').hidden=!!state.done&&!!state.q}
 /* ===== Watch It Happen: the CHEM 3B textbook's stepped reaction animations (textbook/anim.html + js/anim-rx.js; edit them there, not here).
-   ?mode=watch&scene=doors|friends|hunt|hemiacetal|snake|haworth opens one. No score: these are for learning. ===== */
+   ?mode=watch&scene=doors|friends|hunt|oxidation|reduction|hemiacetal|condensation|hydrolysis|snake|haworth opens one. No score: these are for learning. ===== */
 const WATCH=[
  {id:'doors',t:'Open the Doors',s:'Addition',set:'hydrocarbon',v:()=>RXV.hydrogenation[0]},
  {id:'friends',t:'Hydrogen Makes Friends',s:'Markovnikov’s rule',set:'hydrocarbon',v:()=>RXV.hydrohalogenation[1]},
  {id:'hunt',t:'Predator and Prey',s:'Zaitsev’s rule',set:'alcohol',v:()=>RXV.dehydration[1]},
+ {id:'oxidation',t:'Lose H, or Gain O',s:'Oxidation [O]',set:'alcohol',v:()=>RXV.ox1Ald[0]},
+ {id:'reduction',t:'Gain H, or Lose O',s:'Reduction [H]',set:'alcohol',v:()=>RXV.reduction[0]},
  {id:'hemiacetal',t:'Break 2, Form 2',s:'Hemiacetals and acetals',set:'alcohol',v:()=>RXV.hemiacetal[0]},
+ {id:'condensation',t:'Remove the Water',s:'Condensation',set:'acid',v:()=>RXV.esterification[0]},
+ {id:'hydrolysis',t:'Water Scissors',s:'Hydrolysis',set:'acid',v:()=>RXV.esterHydrolysis[0]},
  {id:'snake',t:'The Snake Bites Its Tail',s:'Glucose closes into a ring',v:()=>V('5L0AmyTCyi4',0,'Fischer to Haworth')},
  {id:'haworth',t:'Fischer to Haworth, and Back',s:'Sugar drawings and mutarotation',v:()=>V('5L0AmyTCyi4',0,'Fischer to Haworth')}];
 let watchId='';
@@ -2107,7 +2111,7 @@ function watchEnter(){state.q=null;state.stepDone=true;state.done=true;$('practi
 function watchVideo(){const w=WATCH.find(x=>x.id===watchId);setTimeout(()=>{try{playVid(w.v());$('vidMore').innerHTML='';const g=document.querySelector('#vidCard .vidtag');if(g)g.textContent='🎯 Matched to this animation'}catch(e){console.error(e)}},0)}
 function watchShow(id){watchId=id;const w=WATCH.find(x=>x.id===id);
  $('watchHost').innerHTML=`<p class="watch-tip">Pick a reaction, then tap <b>Next</b> to go one step at a time.</p><div class="watch-pick" role="group" aria-label="Choose an animation">${WATCH.map(x=>`<button type="button" data-w="${x.id}" aria-pressed="${x.id===id}"><b>${x.t}</b><small>${x.s}</small></button>`).join('')}</div><iframe class="watch-frame" title="Step-by-step animation: ${w.t}" src="https://itsdrdan.github.io/textbook/anim.html?a=${id}"></iframe>`+
- (w.set?`<button type="button" class="dd-btn dd-wide" id="watchGo">Now practice: ${w.set==='alcohol'?'alcohols, aldehydes &amp; ketones':'alkanes &amp; alkenes'} →</button>`:`<a class="dd-btn dd-wide" id="watchGo" href="https://itsdrdan.github.io/carbohydrates/">Now practice sugars in Sweet Structures →</a>`);
+ (w.set?`<button type="button" class="dd-btn dd-wide" id="watchGo">Now practice: ${{alcohol:'alcohols, aldehydes &amp; ketones',acid:'acids, esters, amines &amp; amides',hydrocarbon:'alkanes &amp; alkenes'}[w.set]} →</button>`:`<a class="dd-btn dd-wide" id="watchGo" href="https://itsdrdan.github.io/carbohydrates/">Now practice sugars in Sweet Structures →</a>`);
  $('watchHost').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{watchShow(b.dataset.w);const n=$('watchHost').querySelector('[data-w="'+b.dataset.w+'"]');if(n)n.focus({preventScroll:true})});
  if(w.set)$('watchGo').onclick=()=>{RXQ=null;const lo=$('setSel').querySelector('option[value="lab"]');if(lo)lo.remove();state.set=w.set;$('setSel').value=w.set;state.mode='pick';saveUI();buildModes();nextQ();const c=$('practice');window.scrollTo(0,Math.max(0,scrollY+c.getBoundingClientRect().top-8));const h=$('modeTitle');h.tabIndex=-1;h.focus({preventScroll:true})};
  watchVideo()}

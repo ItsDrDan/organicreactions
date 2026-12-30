@@ -362,6 +362,8 @@ body{font-weight:600}
 #practice[data-mode=product]{--acc:#82afd2}#practice[data-mode=reactant]{--acc:#ad8cce}#practice[data-mode=name]{--acc:#d6ab66}#practice[data-mode=full]{--acc:#d48a8a}#practice[data-mode=exam]{--acc:#e58a80}
 @media(max-width:1000px){.mode-btn:last-child{grid-column:auto}}
 #practice{min-width:0}#fbxHost{display:none;margin-top:12px}@media(max-width:700px){#fbxHost{margin:12px 2px 0}}#practice[data-mode=exam] #fbxHost{display:block}
+#watchHost{display:none;margin-top:10px}#practice[data-mode=watch] #watchHost{display:block}#practice[data-mode=watch]{--acc:#6fb7b3}.mode-btn[data-mode=watch]{--mb:#e3f7f6;--ma:#5fa9a5}#practice[data-mode=watch] :is(.statbar,.controls,#stepChips,#questionArea,.btn-row,#hintBox,#feedback,#nextBtn){display:none!important}
+.watch-tip{margin:0 0 8px}.watch-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.watch-pick button{font:inherit;text-align:left;color:#26343c;background:#fff;border:2px solid #5fa9a5;border-radius:12px;padding:8px 10px;min-height:52px;cursor:pointer}.watch-pick b,.watch-pick small{display:block;line-height:1.25}.watch-pick small{color:#46555e;font-size:13px;margin-top:2px}.watch-pick button[aria-pressed=true]{background:#d9f1ef;box-shadow:inset 0 0 0 2px #2f7f7b}.watch-frame{display:block;width:100%;height:720px;border:1px solid #cfd8dc;border-radius:14px;background:#fff;margin-bottom:10px}a#watchGo{text-decoration:none}@media(max-width:700px){.watch-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.watch-pick button{padding:8px}.watch-pick b{font-size:15px}}
 #practice[data-mode=exam] :is(.statbar,.controls,#stepChips,#questionArea,.btn-row,#hintBox,#feedback,#nextBtn){display:none!important}
 .mode-btn .mode-icon{background:#fff;color:#2f4450}
 .mode-btn.active{background:linear-gradient(145deg,#fff,var(--mb));box-shadow:0 0 0 3px var(--ma),0 8px 18px #26343c1a;outline:none}
@@ -1104,7 +1106,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 <p class="subtitle">Bonds break, bonds form. Name the reaction, then draw and name what goes in and what comes out.</p></div><div class="hero-emoji mascot bob" id="mascot" role="img" aria-label="Cappy, the carbonyl sailor mascot"><img src="assets/mascot/cappy-idle.webp" alt="" width="150" height="150"></div></section>
 <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
 <div class="dd-help"><div id="tourSlot"></div><details class="dd-tips" id="howTo"><summary>More tips</summary><ul>
-<li>New here? Start with <b>Identify the Reaction</b>, then move down the list: <b>Learn → Practice → Test yourself</b>.</li>
+<li>New here? Try <b>Watch It Happen</b> to see a reaction step by step. Then start with <b>Identify the Reaction</b> and move down the list: <b>Learn → Practice → Test yourself</b>.</li>
 <li><b>Answer:</b> tap a choice, type a name, or draw on the pad. Then <b>Check Answer</b>.</li>
 <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> explains it, but it counts as <b>Assisted</b> (no point).</li>
 <li><b>Skip ↻</b> gives you a different question. After you finish one, <b>Next question →</b> shows up under the explanation.</li>
@@ -1131,6 +1133,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 <div class="btn-row dd-answer" id="btnRow"><button class="action primary dd-btn" id="checkBtn"><span class="bi-slot" data-i="check"></span>Check Answer</button><button class="action secondary dd-btn-soft dd-hint" id="hintBtn"><span class="bi-slot" data-i="hint"></span>Hint</button><button class="action secondary dd-btn-soft dd-show" id="showBtn"><span class="bi-slot" data-i="show"></span>Show answer</button></div>
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
+<div id="watchHost"></div>
 <div class="fb-next-row" id="fbNextRow" hidden><button class="dd-btn dd-wide" id="fbNextBtn" type="button">Next question →</button></div>
 </section>
 <details class="card journey" id="journey"><summary>🌟 Chemistry Journey <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
@@ -1970,6 +1973,7 @@ function diagnose(uc,tg,multi){
 
 /* ================= UI state, journey ================= */
 const MODES=[
+ {id:'watch',title:'Watch It Happen',short:'Step-by-step reaction animations',icon:''},
  {id:'identify',title:'Identify the Reaction',short:'Name the reaction type',icon:'<circle cx="21" cy="21" r="11"/><path d="m30 30 12 12"/>'},
  {id:'pick',title:'Pick the Product',short:'Multiple choice warm-up',icon:''},
 {id:'arrow',title:'Over the Arrow',short:'Pick the reagent & conditions',icon:''},
@@ -2053,7 +2057,7 @@ const BICON={
 function badgeToast(b){const el=$('toast');el.innerHTML=`<span class="bt-wrap">${badgeSVG(b.id,true,44)}<span><small>Badge earned!</small><b>${esc(b.t.replace(/^\S+\s/,''))}</b></span></span>`;el.classList.add('show','badge');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show','badge'),3200)}
 let toastT=0;function toast(t){const el=$('toast');el.classList.remove('badge');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600)}
 function renderJourney(){const lvl=Math.floor(journey.xp/100)+1,into=journey.xp%100;$('jChip').textContent=`Level ${lvl} • ${journey.xp} XP`;$('xpLevel').textContent='Level '+lvl;$('xpFill').style.width=into+'%';$('xpText').textContent=into+' / 100 XP';
- $('modeXp').innerHTML=MODES.map(m=>`<div><b>${journey.modes[m.id]||0}</b>${m.title}</div>`).join('');
+ $('modeXp').innerHTML=MODES.filter(m=>m.id!=='watch').map(m=>`<div><b>${journey.modes[m.id]||0}</b>${m.title}</div>`).join('');
  $('jbadges').innerHTML=BADGES.map(b=>{const on=!!journey.badges[b.id];const [cur,goal]=b.pr?b.pr(journey):[0,1];const pc=Math.min(100,Math.round(100*cur/goal));return `<div class="jbadge ${on?'earned':''}" title="${esc(b.d)}">${badgeSVG(b.id,on,58)}<div class="jb-txt"><div class="bt">${esc(b.t.replace(/^\S+\s/,''))}</div><div class="bd">${esc(b.d)}</div>${on?'<div class="jb-done">✓ Earned</div>':`<div class="jb-prog"><i style="width:${pc}%"></i></div><div class="jb-num">${Math.min(cur,goal)} / ${goal}</div>`}</div></div>`}).join('')}
 function awardXP(assisted){const before=Math.floor(journey.xp/100);
  if(assisted){journey.xp+=2;journey.assisted++}else{journey.xp+=10+Math.min(state.streak,5)*2+(state.mode==='full'?10:0);journey.correct++;journey.modes[state.mode]=(journey.modes[state.mode]||0)+1;journey.best=Math.max(journey.best,state.streak);journey.types=journey.types||{};if(state.q&&state.q.r)journey.types[state.q.r.key]=1;if(state.q&&state.q.r&&state.q.r.bio)journey.bio=(journey.bio||0)+1}
@@ -2061,13 +2065,13 @@ function awardXP(assisted){const before=Math.floor(journey.xp/100);
 
 const state={mode:'identify',style:'skeletal',set:'all',q:null,step:0,selected:null,done:false,assistedQ:false,stepDone:false,correct:0,streak:0,assisted:0,qStyle:'skeletal'};
 /* modes in learning order (button standard, 2026-12-08): Learn → Practice → Test yourself; ids and ?mode= keys unchanged */
-const MODE_GROUPS=[['Learn',['identify','pick']],['Practice',['arrow','road','product','reactant','name','full']],['Test yourself',['exam']]];
+const MODE_GROUPS=[['Learn',['watch','identify','pick']],['Practice',['arrow','road','product','reactant','name','full']],['Test yourself',['exam']]];
 function buildModes(){const fresh=!journey.xp&&!journey.correct&&!journey.assisted;$('modeGrid').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).filter(Boolean).map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon art"><img src="assets/mode-${m.id}.webp" alt="" width="58" height="58" loading="eager"></span><span class="mode-name">${m.title}${fresh&&m.id==='identify'?'<span class="dd-start">Start here</span>':''}</span><small>${m.short}</small></button>`).join('')).join('');
  $('modeGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;saveUI();buildModes();nextQ();if(matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('practice');window.scrollTo({top:Math.max(0,scrollY+c.getBoundingClientRect().top-8),behavior:'smooth'})}))})}
 function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html}
 ['idle','thinking','correct','oops','victory'].forEach(k=>{const i=new Image();i.src='assets/mascot/cappy-'+k+'.webp'});
 let capT=0;function cappy(k,hold){const m=$('mascot');if(!m)return;m.innerHTML=`<img src="assets/mascot/cappy-${k}.webp" alt="" width="150" height="150">`;m.classList.remove('pop');void m.offsetWidth;if(k!=='idle')m.classList.add('pop');clearTimeout(capT);if(hold)capT=setTimeout(()=>cappy('idle'),hold)}
-function nextQ(){if(state.mode==='exam'){examEnter();return}let q=null;for(let i=0;i<5&&!q;i++){try{q=buildQuestion(state.mode)}catch(e){console.error(e)}}
+function nextQ(){if(state.mode==='exam'){examEnter();return}if(state.mode==='watch'){watchEnter();return}let q=null;for(let i=0;i<5&&!q;i++){try{q=buildQuestion(state.mode)}catch(e){console.error(e)}}
  state.q=q;state.step=0;state.assistedQ=false;state.done=false;state.qStyle=state.style==='mixed'?pick(['skeletal','condensed','expanded']):state.style;
  $('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;$('practice').dataset.mode=state.mode;$('refPop').classList.add('hidden');renderStep(true)}
 function renderStep(fresh){const q=state.q,st=q.steps[state.step];state.selected=null;state.stepDone=false;setTimeout(()=>{try{updateVideo()}catch(e){console.error(e)}},0);
@@ -2088,6 +2092,25 @@ function renderStep(fresh){const q=state.q,st=q.steps[state.step];state.selected
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);ddBtns();updateStats()}
 /* one filled button at a time (button standard, 2026-12-08): once a step is solved or shown, Check / Hint / Show answer hide (Continue → or Next question → shows under the explanation); Skip hides once the question is finished */
 function ddBtns(){const done=!!state.stepDone&&!!state.q;$('btnRow').hidden=done;$('nextBtn').hidden=!!state.done&&!!state.q}
+/* ===== Watch It Happen: the CHEM 3B textbook's stepped reaction animations (textbook/anim.html + js/anim-rx.js; edit them there, not here).
+   ?mode=watch&scene=doors|friends|hunt|hemiacetal|snake|haworth opens one. No score: these are for learning. ===== */
+const WATCH=[
+ {id:'doors',t:'Open the Doors',s:'Addition',set:'hydrocarbon',v:()=>RXV.hydrogenation[0]},
+ {id:'friends',t:'Hydrogen Makes Friends',s:'Markovnikov’s rule',set:'hydrocarbon',v:()=>RXV.hydrohalogenation[1]},
+ {id:'hunt',t:'Predator and Prey',s:'Zaitsev’s rule',set:'alcohol',v:()=>RXV.dehydration[1]},
+ {id:'hemiacetal',t:'Break 2, Form 2',s:'Hemiacetals and acetals',set:'alcohol',v:()=>RXV.hemiacetal[0]},
+ {id:'snake',t:'The Snake Bites Its Tail',s:'Glucose closes into a ring',v:()=>V('5L0AmyTCyi4',0,'Fischer to Haworth')},
+ {id:'haworth',t:'Fischer to Haworth, and Back',s:'Sugar drawings and mutarotation',v:()=>V('5L0AmyTCyi4',0,'Fischer to Haworth')}];
+let watchId='';
+function watchEnter(){state.q=null;state.stepDone=true;state.done=true;$('practice').dataset.mode='watch';$('modeTitle').textContent='Watch It Happen';$('refPop').classList.add('hidden');fb('','');document.body.classList.remove('drawing');
+ if(!watchId){let s='';try{s=new URLSearchParams(location.search).get('scene')}catch(e){}watchShow(WATCH.some(w=>w.id===s)?s:'doors')}else watchVideo()}
+function watchVideo(){const w=WATCH.find(x=>x.id===watchId);setTimeout(()=>{try{playVid(w.v());$('vidMore').innerHTML='';const g=document.querySelector('#vidCard .vidtag');if(g)g.textContent='🎯 Matched to this animation'}catch(e){console.error(e)}},0)}
+function watchShow(id){watchId=id;const w=WATCH.find(x=>x.id===id);
+ $('watchHost').innerHTML=`<p class="watch-tip">Pick a reaction, then tap <b>Next</b> to go one step at a time.</p><div class="watch-pick" role="group" aria-label="Choose an animation">${WATCH.map(x=>`<button type="button" data-w="${x.id}" aria-pressed="${x.id===id}"><b>${x.t}</b><small>${x.s}</small></button>`).join('')}</div><iframe class="watch-frame" title="Step-by-step animation: ${w.t}" src="https://itsdrdan.github.io/textbook/anim.html?a=${id}"></iframe>`+
+ (w.set?`<button type="button" class="dd-btn dd-wide" id="watchGo">Now practice: ${w.set==='alcohol'?'alcohols, aldehydes &amp; ketones':'alkanes &amp; alkenes'} →</button>`:`<a class="dd-btn dd-wide" id="watchGo" href="https://itsdrdan.github.io/carbohydrates/">Now practice sugars in Sweet Structures →</a>`);
+ $('watchHost').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{watchShow(b.dataset.w);const n=$('watchHost').querySelector('[data-w="'+b.dataset.w+'"]');if(n)n.focus({preventScroll:true})});
+ if(w.set)$('watchGo').onclick=()=>{RXQ=null;const lo=$('setSel').querySelector('option[value="lab"]');if(lo)lo.remove();state.set=w.set;$('setSel').value=w.set;state.mode='pick';saveUI();buildModes();nextQ();const c=$('practice');window.scrollTo(0,Math.max(0,scrollY+c.getBoundingClientRect().top-8));const h=$('modeTitle');h.tabIndex=-1;h.focus({preventScroll:true})};
+ watchVideo()}
 /* ===== Exam Practice: Final Boss questions via the shared FBX module ===== */
 let FBXI=null;
 function examEnter(){state.q=null;state.stepDone=true;state.done=true;$('practice').dataset.mode='exam';$('modeTitle').textContent='Exam Practice';$('refPop').classList.add('hidden');document.body.classList.remove('drawing');
@@ -2188,7 +2211,7 @@ $('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 /* ================= the right video for each question ================= */
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
-const VT={'Dcun-l5jM9w':'Addition Reactions of Alkenes and Markovnikov’s Rule','l3Sb_GWBano':'Dehydration Reactions of Alcohols and Zaitsev’s Rule','veiUgkx_Dlc':'Oxidation of Alcohols: Classification and the Reaction','K0oEXP7JBZU':'Reduction Reactions of Aldehydes and Ketones','2pwJ5G0uOtA':'How to Make Esters through Esterification','vfSSUIcgzTY':'Hydrolysis of Esters: Acid and Base (Saponification)','HU4KHyptdVA':'Hydrolysis Reactions of Amides with Acids and Bases','1KPqZ2pp9bg':'Formation of Hemiacetals and Acetals','whVLjQhx3FI':'Cyclic Acetals and Ketals','2MsgPQYwsjA':'Types of Chemical Reactions','M7VkdbGkPXY':'Lipids: Hydrogenation of Unsaturated Fats','gO3YPk_2lTE':'Lipids: Saponification of Triacylglycerides','xbsGe976lZ4':'Organic Chemistry: An Introduction (Part 2)','gSKpPWYVnTU':'Organic Chemistry: An Introduction (Part 1)','b4DBut72xEI':'Drawing Alkenes: Expanded, Condensed & Skeletal Formulas','9lxWINhQtUc':'Naming Alkanes with Branches','JutTTWvB2wQ':'Identifying and Naming Cis and Trans Alkenes','nN-RMEEbjLI':'How to Name Ethers in 3 Easy Steps'};
+const VT={'5L0AmyTCyi4':'How to Draw Haworth Projections from Fischer Projections','Dcun-l5jM9w':'Addition Reactions of Alkenes and Markovnikov’s Rule','l3Sb_GWBano':'Dehydration Reactions of Alcohols and Zaitsev’s Rule','veiUgkx_Dlc':'Oxidation of Alcohols: Classification and the Reaction','K0oEXP7JBZU':'Reduction Reactions of Aldehydes and Ketones','2pwJ5G0uOtA':'How to Make Esters through Esterification','vfSSUIcgzTY':'Hydrolysis of Esters: Acid and Base (Saponification)','HU4KHyptdVA':'Hydrolysis Reactions of Amides with Acids and Bases','1KPqZ2pp9bg':'Formation of Hemiacetals and Acetals','whVLjQhx3FI':'Cyclic Acetals and Ketals','2MsgPQYwsjA':'Types of Chemical Reactions','M7VkdbGkPXY':'Lipids: Hydrogenation of Unsaturated Fats','gO3YPk_2lTE':'Lipids: Saponification of Triacylglycerides','xbsGe976lZ4':'Organic Chemistry: An Introduction (Part 2)','gSKpPWYVnTU':'Organic Chemistry: An Introduction (Part 1)','b4DBut72xEI':'Drawing Alkenes: Expanded, Condensed & Skeletal Formulas','9lxWINhQtUc':'Naming Alkanes with Branches','JutTTWvB2wQ':'Identifying and Naming Cis and Trans Alkenes','nN-RMEEbjLI':'How to Name Ethers in 3 Easy Steps'};
 const V=(id,t,note)=>({id,t:t||0,note:note||''});
 const RXV={combustion:[V('2MsgPQYwsjA',728,'Combustion section')],
  substitution:[V('xbsGe976lZ4',226,'Alkyl halides'),V('Dcun-l5jM9w',276,'Compare: halogen ADDITION to alkenes')],
@@ -2248,7 +2271,9 @@ if(EMBED){const key='orgrxn-embed-'+EMBED.id,post=m=>{try{if(parent!==window)par
 else{buildModes();renderRef();renderJourney();nextQ();
  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a ?mode= or ?rx= link (textbook and lab boxes) and never in ?embed=1; 🧭 Tour replays it */
  if(window.ddTour)ddTour.init({id:'organicreactions',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,auto:()=>{const p=new URLSearchParams(location.search);return !['mode','rx','embed'].some(k=>p.has(k))},steps:()=>[
-  ['#modeGrid','The modes go in order: <b>Learn</b>, then <b>Practice</b>, then <b>Test yourself</b>. New? Start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
+  ['#modeGrid','The modes go in order: <b>Learn</b>, then <b>Practice</b>, then <b>Test yourself</b>. New? See reactions move in <b>Watch It Happen</b>, start with <b>Identify the Reaction</b> or <b>Pick the Product</b>, then try drawing. Tap a mode to switch any time.'],
+  ['#watchHost .watch-pick','Pick an animation here. <b>Next</b> moves it one step at a time, and some steps ask you to predict.'],
+  ['#watchGo','Done watching? This button takes you to practice questions on the same topic.'],
   ['#howTo','<b>More tips</b>: how to draw, the lasso, and what each mode does.'],
   ['#refBtn','<b>Reference</b>: every reaction in one place. Tap it any time.'],
   ['#nextBtn','Want a different question? Tap <b>Skip ↻</b>.'],
@@ -2261,7 +2286,7 @@ else{buildModes();renderRef();renderJourney();nextQ();
 </script>
 <style id="embedStyles">
 /* ?embed=1 lab mode: only the drawing question */
-html.embed .hero,html.embed .dd-steps,html.embed .dd-help,html.embed #howTo,html.embed #modeGrid,html.embed #journey,html.embed #videoDetails,html.embed .footer-note,html.embed #nextBtn,html.embed .statbar,html.embed #setSel,html.embed label[for="setSel"],html.embed #fbxHost{display:none!important}
+html.embed .hero,html.embed .dd-steps,html.embed .dd-help,html.embed #howTo,html.embed #modeGrid,html.embed #journey,html.embed #videoDetails,html.embed .footer-note,html.embed #nextBtn,html.embed .statbar,html.embed #setSel,html.embed label[for="setSel"],html.embed #fbxHost,html.embed #watchHost{display:none!important}
 html.embed [hidden]{display:none!important}html.embed .app{padding:0}html.embed #practice{margin:0}
 </style>
 <script id="deskMol">/* Desktop (1100 px and wider): draw the question's structures up to 1.6x larger so they are not phone-sized in a wide card. They are SVG, so they stay sharp. Phones and tablets: no change. */
